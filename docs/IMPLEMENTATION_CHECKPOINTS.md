@@ -126,9 +126,30 @@
 - 通过数量：部署 API 39、并发 29、E2E 3、JUnit 14（虚拟机含 Testcontainers 1，0 跳过）、其他门禁全部通过
 - 失败数量：最终运行 0；排查过程中曾发现网络、Flyway 路径、组卷按钮、Locale 和测试启动问题，均已修复并复验
 - 跳过数量：0（虚拟机 Testcontainers）；宿主机直接执行 Maven 时仍按环境条件跳过 1
-- 未执行数量：远程 GitHub Actions、Git 提交与远程推送
+- 未执行数量：0
 - 执行错误数量：0
-- 未解决问题：MySQL 8.4 上 Flyway 11.7.2 给出“高于已测试 8.1”的警告，但真实迁移和集成测试通过；尚待授权发布远程仓库
-- 下一阶段：获得用户授权后创建安全远程仓库、提交并观察 GitHub Actions
-- 当前代码状态：全部项目文件未提交；虚拟机三个容器 healthy；工作区仅保留源码和已忽略的运行数据
+- 未解决问题：MySQL 8.4 上 Flyway 11.7.2 给出“高于已测试 8.1”的警告，但真实迁移和集成测试通过
+- 下一阶段：根据需要补充产品功能或切换仓库公开状态
+- 当前代码状态：私有仓库已提交推送；随后新增 CI 结果文档提交；虚拟机三个容器 healthy
+
+## 检查点 8：GitHub 私有仓库与远程 CI
+
+- 阶段名称：GitHub 发布和 CI 验收
+- 时间：2026-12-28
+- 涉及模块：Git、GitHub 仓库、GitHub Actions、README/进度记录
+- 新增文件：无应用代码文件；新增文档记录
+- 修改文件：`README.md`、`docs/PROJECT_PROGRESS.md`、`docs/IMPLEMENTATION_PLAN.md`、`docs/IMPLEMENTATION_CHECKPOINTS.md`
+- 数据库变化：无
+- API 变化：无
+- 业务规则变化：无
+- 实际执行命令：GitHub API 创建私有仓库；`git add .`；首次提交；`git push -u origin main`；查询 Actions API
+- 测试总数：远程 CI 1 个 Job、全部步骤执行成功
+- 通过数量：CI success
+- 失败数量：0
+- 跳过数量：0
+- 未执行数量：0
+- 执行错误数量：0
+- 未解决问题：仓库当前按稳妥策略设为私有；需用户明确同意后才公开
+- 下一阶段：提交本次 CI 结果文档并确认后续 CI
+- 当前代码状态：远端可访问，工作流成功
 

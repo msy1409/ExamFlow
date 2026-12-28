@@ -270,6 +270,10 @@ mysql -u examflow -p examflow < examflow-backup.sql
 
 ## 测试与验证
 
+GitHub Actions 已在私有仓库 `msy1409/ExamFlow` 真实运行成功：
+[CI run 52229198592](https://github.com/msy1409/ExamFlow/actions/runs/52229198592)。
+其中后端测试步骤包含 Testcontainers 独立 MySQL 8.4.5，不是宿主机的条件跳过结果。
+
 ### 后端单元测试
 
 ```bash

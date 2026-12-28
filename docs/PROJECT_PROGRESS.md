@@ -2,6 +2,17 @@
 
 更新时间：2026-12-27 23:20（Asia/Shanghai）
 
+## GitHub 发布与远程 CI 最终结果
+
+- 私有仓库：<https://github.com/msy1409/ExamFlow>
+- 首次提交：`7f215ab745a82b06b9a33b306076a0797240ba7b`，分支 `main`
+- 部署凭据：Git Credential Manager 已授权账号 `msy1409`；真实令牌未写入项目或文档
+- GitHub Actions 工作流：`CI`，Job `verify`
+- 远程 CI 结论：`success`
+- 运行地址：<https://github.com/msy1409/ExamFlow/actions/runs/52229198592>
+- 成功步骤：密钥扫描、OpenAPI 校验、后端 Spotless、后端测试/Testcontainers、真实 MySQL 迁移、前端依赖、lint、类型检查、格式检查、生产构建、Docker Compose 语法检查
+- 后续仅修改本项目文档并提交 CI 结果记录，不改变应用代码
+
 ## 最终 Docker 部署状态
 
 - VirtualBox `docker` 虚拟机：Ubuntu 22.04.5，6 CPU，约 5.8 GiB 内存，Docker Engine 29.8.1，Compose v5.5.0。
@@ -34,7 +45,7 @@
 | 部署浏览器 E2E | 3/3 | 管理员用户管理、教师 Excel/组卷/发布、学生答题/断网重试/刷新/成绩 |
 | 数据库结果抽查 | 通过 | exam1 snapshots=2，attempt1 grades=1/score=10，wrong=1，Flyway=1 |
 | 手动 MySQL 诊断 | 通过 | 容器 running、OOMKilled=false、exit=0、最终 3306 ready；宿主网络 SQL 返回 8.4.5 |
-| Testcontainers 真 MySQL 集成 | 1/1 通过 | Testcontainers 2.0.5；独立 MySQL 8.4.5；Flyway V1 与唯一成绩约束通过；0 失败/0 跳过 |
+| Testcontainers 真 MySQL 集成 | 1/1 通过 | 本地 VirtualBox 与 GitHub Actions 均通过；独立 MySQL 8.4.5；Flyway V1 与唯一成绩约束通过 |
 
 Testcontainers 最终测试报告：`Tests run: 1, Failures: 0, Errors: 0, Skipped: 0`。最终 Maven 进程退出码为 0。由于虚拟机的宿主 CPU 负载较高，独立 MySQL 首次初始化约 10 分钟、测试上下文与清理总耗时约 24 分钟；CI 的正常 GitHub runner 不应需要这一时长。
 

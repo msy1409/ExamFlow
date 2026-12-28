@@ -12,12 +12,12 @@
 | 7 | 三角色真实数据仪表盘与 ECharts | 已完成 |
 | 8 | Vue 页面、前后端联调、权限与状态反馈 | 已完成并在 Edge 验证 |
 | 9 | 单元、MySQL、并发、定时、浏览器 E2E、安全扫描 | 已完成；Testcontainers 已在 Docker 虚拟机真实通过 |
-| 10 | Docker、Nginx、CI、README、许可证、截图 | Docker 已真实部署；远程 GitHub Actions 等待仓库授权 |
+| 10 | Docker、Nginx、CI、README、许可证、截图 | Docker 已真实部署；私有 GitHub 仓库与远程 Actions 已验收成功 |
 | 11 | 正确性、性能、安全、可维护性与 UI 审查 | 已完成本轮审查；残余项已披露 |
 
 ## 环境说明
 
 - Docker Compose 构建、启动、MySQL 8.4.5、Flyway 与 Testcontainers 已在 VirtualBox Ubuntu 虚拟机中实际执行。
 - 宿主机没有 Docker CLI，直接宿主执行 Maven 时 Testcontainers 会跳过；虚拟机或 CI 环境中启用。
-- 远程 GitHub Actions 尚未执行，因为未获授权创建/推送远程仓库；本地等价门禁均已执行。
+- 私有 GitHub 仓库与远程 GitHub Actions 已执行成功；本地与远程门禁均已验证。
 
