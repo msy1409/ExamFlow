@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4.5
+        env:
+          MYSQL_ROOT_PASSWORD: ci-only-root-password
+          MYSQL_DATABASE: examflow_migration_check
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci-only-root-password"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.17.0"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Secret scan
+        run: python scripts/check_secrets.py
+
+      - name: OpenAPI contract validation
+        run: |
+          python -m pip install --quiet pyyaml
+          python scripts/check_openapi.py
+          python scripts/generate_openapi_types.py --check
+
+      - name: Backend formatting
+        working-directory: backend
+        run: mvn -q spotless:check
+
+      - name: Backend tests
+        working-directory: backend
+        run: mvn -q test
+
+      - name: Real MySQL migration check
+        env:
+          MYSQL_PWD: ci-only-root-password
+        run: |
+          python scripts/check_database.py
+          mysql --protocol=tcp -h 127.0.0.1 -u root -e "CREATE DATABASE examflow_fresh CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;"
+          for file in database/migrations/*.sql; do mysql --protocol=tcp -h 127.0.0.1 -u root examflow_fresh < "$file"; done
+          count=$(mysql --protocol=tcp -h 127.0.0.1 -u root -N -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='examflow_fresh';")
+          test "$count" -ge 10
+
+      - name: Frontend dependencies
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+
+      - name: Frontend lint, types, formatting and build
+        working-directory: frontend
+        run: |
+          npm run lint
+          npm run typecheck
+          npm run format:check
+          npm run build
+
+      - name: Docker configuration syntax
+        run: |
+          cp .env.example .env
+          sed -i 's/replace-with-a-strong-database-password/ci-database-password/g; s/replace-with-a-strong-root-password/ci-root-password/g; s/replace-with-at-least-32-random-characters-for-jwt-hmac/ci-jwt-secret-at-least-thirty-two-characters-long/g' .env
+          docker compose config --quiet

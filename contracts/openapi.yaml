@@ -1,0 +1,1986 @@
+openapi: 3.1.0
+info:
+  title: ExamFlow API
+  description: ExamFlow 在线考试系统 HTTP API
+  version: 1.0.0
+servers:
+- url: http://127.0.0.1:8080
+  description: Generated server url
+security:
+- bearerAuth: []
+paths:
+  /api/questions/{id}:
+    get:
+      tags:
+      - question-controller
+      summary: 查看题目详情
+      operationId: get
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseQuestionView'
+    put:
+      tags:
+      - question-controller
+      summary: 修改题目
+      operationId: update
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestionRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseQuestionView'
+    delete:
+      tags:
+      - question-controller
+      summary: 删除题目（软删除，不影响历史快照）
+      operationId: delete
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+  /api/papers/{id}:
+    get:
+      tags:
+      - paper-controller
+      summary: 查看试卷详情
+      operationId: get_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponsePaperView'
+    put:
+      tags:
+      - paper-controller
+      summary: 修改试卷
+      operationId: update_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaperRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponsePaperView'
+    delete:
+      tags:
+      - paper-controller
+      summary: 删除未被考试引用的试卷
+      operationId: delete_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+  /api/exams/{id}:
+    get:
+      tags:
+      - exam-controller
+      summary: 查看考试管理与统计详情
+      operationId: get_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseExamView'
+    put:
+      tags:
+      - exam-controller
+      summary: 修改考试草稿
+      operationId: update_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseExamView'
+    delete:
+      tags:
+      - exam-controller
+      summary: 删除考试草稿
+      operationId: delete_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+  /api/auth/password:
+    put:
+      tags:
+      - auth-controller
+      summary: 修改当前用户密码
+      operationId: changePassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+  /api/auth/me:
+    get:
+      tags:
+      - auth-controller
+      summary: 获取当前用户
+      operationId: me
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseUserView'
+    put:
+      tags:
+      - auth-controller
+      summary: 修改当前用户资料
+      operationId: updateProfile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseUserView'
+  /api/attempts/{attemptId}/answers:
+    put:
+      tags:
+      - attempt-controller
+      summary: 使用答案版本号乐观锁保存答案
+      operationId: save
+      parameters:
+      - name: attemptId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SaveAnswerRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseSavedAnswer'
+  /api/admin/users/{id}:
+    put:
+      tags:
+      - user-admin-controller
+      summary: 修改用户角色和启用状态
+      operationId: update_3
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseUserView'
+  /api/questions:
+    get:
+      tags:
+      - question-controller
+      summary: 分页查询题库
+      operationId: list
+      parameters:
+      - name: keyword
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: category
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: type
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: difficulty
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 1
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponsePageResultQuestionView'
+    post:
+      tags:
+      - question-controller
+      summary: 创建题目
+      operationId: create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuestionRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseQuestionView'
+  /api/questions/import:
+    post:
+      tags:
+      - question-controller
+      summary: 从 Excel 批量导入题目
+      operationId: importExcel
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required:
+              - file
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseImportResult'
+  /api/papers:
+    get:
+      tags:
+      - paper-controller
+      summary: 分页查询试卷
+      operationId: list_1
+      parameters:
+      - name: keyword
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 1
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponsePageResultPaperView'
+    post:
+      tags:
+      - paper-controller
+      summary: 手动组卷
+      operationId: create_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaperRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponsePaperView'
+  /api/papers/random:
+    post:
+      tags:
+      - paper-controller
+      summary: 随机组卷（整体成功或失败）
+      operationId: random
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RandomPaperRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponsePaperView'
+  /api/exams:
+    get:
+      tags:
+      - exam-controller
+      summary: 教师或管理员分页查询考试
+      operationId: list_2
+      parameters:
+      - name: keyword
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 1
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponsePageResultExamView'
+    post:
+      tags:
+      - exam-controller
+      summary: 创建考试草稿
+      operationId: create_2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExamRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseExamView'
+  /api/exams/{id}/publish:
+    post:
+      tags:
+      - exam-controller
+      summary: 发布考试并事务性创建不可变题目快照
+      operationId: publish
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseExamView'
+  /api/exams/{id}/cancel:
+    post:
+      tags:
+      - exam-controller
+      summary: 取消考试并按状态保护历史提交
+      operationId: cancel
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseExamView'
+  /api/auth/register:
+    post:
+      tags:
+      - auth-controller
+      summary: 注册学生账号
+      operationId: register
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseUserView'
+  /api/auth/logout:
+    post:
+      tags:
+      - auth-controller
+      summary: 退出登录（客户端应删除 JWT）
+      operationId: logout
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseVoid'
+  /api/auth/login:
+    post:
+      tags:
+      - auth-controller
+      summary: 登录并获取 JWT
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseLoginResponse'
+  /api/attempts/{attemptId}/submit:
+    post:
+      tags:
+      - attempt-controller
+      summary: 手动交卷；重复请求幂等返回同一成绩
+      operationId: submit
+      parameters:
+      - name: attemptId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseSubmissionView'
+  /api/attempts/start/{examId}:
+    post:
+      tags:
+      - attempt-controller
+      summary: 开始或继续考试，由服务端创建记录并计算截止时间
+      operationId: start
+      parameters:
+      - name: examId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseTakeExamView'
+  /api/admin/users:
+    get:
+      tags:
+      - user-admin-controller
+      summary: 分页查询用户
+      operationId: list_3
+      parameters:
+      - name: keyword
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: role
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: enabled
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 1
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponsePageResultUserView'
+    post:
+      tags:
+      - user-admin-controller
+      summary: 创建用户
+      operationId: create_3
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseUserView'
+  /api/wrong-questions:
+    get:
+      tags:
+      - grade-controller
+      summary: 分页查询当前学生错题
+      operationId: wrongs
+      parameters:
+      - name: examId
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+      - name: type
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 1
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponsePageResultWrongQuestionView'
+  /api/student-directory:
+    get:
+      tags:
+      - dashboard-controller
+      summary: 获取可用于指定参加人的启用学生
+      operationId: students
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListMapStringObject'
+  /api/questions/export:
+    get:
+      tags:
+      - question-controller
+      summary: 导出当前用户可见题库
+      operationId: exportExcel
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+  /api/questions/categories:
+    get:
+      tags:
+      - question-controller
+      summary: 获取当前用户可用分类
+      operationId: categories
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseMapStringObject'
+  /api/exams/{examId}/results:
+    get:
+      tags:
+      - grade-controller
+      summary: 教师分页查看本场考试参与和成绩
+      operationId: results
+      parameters:
+      - name: examId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 1
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int64
+          default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponsePageResultAttemptResultRow'
+  /api/exams/mine:
+    get:
+      tags:
+      - exam-controller
+      summary: 学生查看分配给自己的考试
+      operationId: mine
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseListStudentExamView'
+  /api/dashboard:
+    get:
+      tags:
+      - dashboard-controller
+      summary: 当前角色数据仪表盘（全部来自真实数据库）
+      operationId: dashboard
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseMapStringObject'
+  /api/attempts/{attemptId}:
+    get:
+      tags:
+      - attempt-controller
+      summary: 刷新后从服务端恢复考试和截止时间
+      operationId: resume
+      parameters:
+      - name: attemptId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseTakeExamView'
+  /api/attempts/{attemptId}/result:
+    get:
+      tags:
+      - attempt-controller
+      summary: 查看成绩与逐题详情（学生仅可访问自己的记录）
+      operationId: result
+      parameters:
+      - name: attemptId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        '200':
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: '#/components/schemas/ApiResponseGradeView'
+components:
+  schemas:
+    OptionItem:
+      type: object
+      properties:
+        key:
+          type: string
+          maxLength: 10
+          minLength: 0
+        text:
+          type: string
+          maxLength: 500
+          minLength: 0
+      required:
+      - key
+      - text
+    QuestionRequest:
+      type: object
+      properties:
+        content:
+          type: string
+          maxLength: 5000
+          minLength: 0
+        type:
+          type: string
+          minLength: 1
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionItem'
+          maxItems: 8
+          minItems: 2
+        correctAnswers:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          minItems: 1
+        analysis:
+          type: string
+          maxLength: 10000
+          minLength: 0
+        category:
+          type: string
+          maxLength: 100
+          minLength: 0
+        difficulty:
+          type: string
+          minLength: 1
+      required:
+      - category
+      - content
+      - correctAnswers
+      - difficulty
+      - options
+      - type
+    ApiResponseQuestionView:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/QuestionView'
+    QuestionView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        content:
+          type: string
+        type:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionItem'
+        correctAnswers:
+          type: array
+          items:
+            type: string
+        analysis:
+          type: string
+        category:
+          type: string
+        difficulty:
+          type: string
+        createdBy:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    PaperQuestionInput:
+      type: object
+      properties:
+        questionId:
+          type: integer
+          format: int64
+        score:
+          type: number
+          minimum: 0.01
+      required:
+      - questionId
+      - score
+    PaperRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 160
+          minLength: 0
+        description:
+          type: string
+          maxLength: 500
+          minLength: 0
+        durationMinutes:
+          type: integer
+          format: int32
+          maximum: 600
+          minimum: 1
+        passScore:
+          type: number
+          minimum: 0
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaperQuestionInput'
+          minItems: 1
+      required:
+      - durationMinutes
+      - name
+      - passScore
+      - questions
+    ApiResponsePaperView:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/PaperView'
+    PaperQuestionView:
+      type: object
+      properties:
+        questionId:
+          type: integer
+          format: int64
+        score:
+          type: number
+        sortOrder:
+          type: integer
+          format: int32
+        question:
+          $ref: '#/components/schemas/QuestionView'
+    PaperView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        description:
+          type: string
+        createdBy:
+          type: integer
+          format: int64
+        durationMinutes:
+          type: integer
+          format: int32
+        passScore:
+          type: number
+        totalScore:
+          type: number
+        status:
+          type: string
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaperQuestionView'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    ExamRequest:
+      type: object
+      properties:
+        paperId:
+          type: integer
+          format: int64
+        title:
+          type: string
+          maxLength: 180
+          minLength: 0
+        description:
+          type: string
+          maxLength: 500
+          minLength: 0
+        startTime:
+          type: string
+          format: date-time
+        endTime:
+          type: string
+          format: date-time
+        durationMinutes:
+          type: integer
+          format: int32
+          maximum: 600
+          minimum: 1
+        studentIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+      required:
+      - endTime
+      - paperId
+      - startTime
+      - title
+    ApiResponseExamView:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/ExamView'
+    ExamStats:
+      type: object
+      properties:
+        assignedCount:
+          type: integer
+          format: int32
+        startedCount:
+          type: integer
+          format: int32
+        submittedCount:
+          type: integer
+          format: int32
+        inProgressCount:
+          type: integer
+          format: int32
+        averageScore:
+          type: number
+        highestScore:
+          type: number
+        lowestScore:
+          type: number
+        passRate:
+          type: number
+    ExamView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        paperId:
+          type: integer
+          format: int64
+        title:
+          type: string
+        description:
+          type: string
+        createdBy:
+          type: integer
+          format: int64
+        startTime:
+          type: string
+          format: date-time
+        endTime:
+          type: string
+          format: date-time
+        durationMinutes:
+          type: integer
+          format: int32
+        passScore:
+          type: number
+        totalScore:
+          type: number
+        status:
+          type: string
+        studentIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+        createdAt:
+          type: string
+          format: date-time
+        publishedAt:
+          type: string
+          format: date-time
+        cancelledAt:
+          type: string
+          format: date-time
+        stats:
+          $ref: '#/components/schemas/ExamStats'
+    ChangePasswordRequest:
+      type: object
+      properties:
+        oldPassword:
+          type: string
+          minLength: 1
+        newPassword:
+          type: string
+          maxLength: 72
+          minLength: 8
+      required:
+      - newPassword
+      - oldPassword
+    ApiResponseVoid:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+        data: {}
+    UpdateProfileRequest:
+      type: object
+      properties:
+        realName:
+          type: string
+          maxLength: 80
+          minLength: 0
+        email:
+          type: string
+          format: email
+          maxLength: 120
+          minLength: 0
+      required:
+      - realName
+    ApiResponseUserView:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/UserView'
+    UserView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        username:
+          type: string
+        realName:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        enabled:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    SaveAnswerRequest:
+      type: object
+      properties:
+        questionId:
+          type: integer
+          format: int64
+        answers:
+          type: array
+          items:
+            type: string
+        version:
+          type: integer
+          format: int64
+      required:
+      - questionId
+      - version
+    ApiResponseSavedAnswer:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/SavedAnswer'
+    SavedAnswer:
+      type: object
+      properties:
+        questionId:
+          type: integer
+          format: int64
+        answers:
+          type: array
+          items:
+            type: string
+        version:
+          type: integer
+          format: int64
+        savedAt:
+          type: string
+          format: date-time
+        deadlineAt:
+          type: string
+          format: date-time
+    UpdateUserRequest:
+      type: object
+      properties:
+        role:
+          type: string
+          enum:
+          - ADMIN
+          - TEACHER
+          - STUDENT
+        enabled:
+          type: boolean
+      required:
+      - enabled
+      - role
+    ApiResponseImportResult:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/ImportResult'
+    ImportError:
+      type: object
+      properties:
+        row:
+          type: integer
+          format: int32
+        message:
+          type: string
+    ImportResult:
+      type: object
+      properties:
+        total:
+          type: integer
+          format: int32
+        success:
+          type: integer
+          format: int32
+        failed:
+          type: integer
+          format: int32
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ImportError'
+    RandomPaperRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 160
+          minLength: 0
+        description:
+          type: string
+          maxLength: 500
+          minLength: 0
+        durationMinutes:
+          type: integer
+          format: int32
+          maximum: 600
+          minimum: 1
+        passScore:
+          type: number
+          minimum: 0
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/RandomRule'
+          minItems: 1
+      required:
+      - durationMinutes
+      - name
+      - passScore
+      - rules
+    RandomRule:
+      type: object
+      properties:
+        category:
+          type: string
+          minLength: 1
+        type:
+          type: string
+          minLength: 1
+        difficulty:
+          type: string
+          minLength: 1
+        count:
+          type: integer
+          format: int32
+          maximum: 500
+          minimum: 1
+        score:
+          type: number
+          minimum: 0.01
+      required:
+      - category
+      - count
+      - difficulty
+      - score
+      - type
+    RegisterRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          pattern: ^[a-zA-Z0-9_]{3,30}$
+        password:
+          type: string
+          maxLength: 72
+          minLength: 8
+        realName:
+          type: string
+          maxLength: 80
+          minLength: 0
+        email:
+          type: string
+          format: email
+          maxLength: 120
+          minLength: 0
+      required:
+      - password
+      - realName
+      - username
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+      required:
+      - password
+      - username
+    ApiResponseLoginResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/LoginResponse'
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: '#/components/schemas/UserView'
+    ApiResponseSubmissionView:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/SubmissionView'
+    SubmissionView:
+      type: object
+      properties:
+        attemptId:
+          type: integer
+          format: int64
+        examStatus:
+          type: string
+        score:
+          type: number
+        passed:
+          type: boolean
+        submittedAt:
+          type: string
+          format: date-time
+        gradedAt:
+          type: string
+          format: date-time
+        idempotent:
+          type: boolean
+        message:
+          type: string
+    ApiResponseTakeExamView:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/TakeExamView'
+    TakeExamView:
+      type: object
+      properties:
+        attemptId:
+          type: integer
+          format: int64
+        examId:
+          type: integer
+          format: int64
+        examTitle:
+          type: string
+        description:
+          type: string
+        startedAt:
+          type: string
+          format: date-time
+        deadlineAt:
+          type: string
+          format: date-time
+        examStatus:
+          type: string
+        serverNow:
+          type: string
+          format: date-time
+        totalScore:
+          type: number
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/TakeQuestion'
+    TakeQuestion:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        content:
+          type: string
+        type:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionItem'
+        score:
+          type: number
+        sortOrder:
+          type: integer
+          format: int32
+        answers:
+          type: array
+          items:
+            type: string
+        answerVersion:
+          type: integer
+          format: int64
+    CreateUserRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          pattern: ^[a-zA-Z0-9_]{3,30}$
+        password:
+          type: string
+          maxLength: 72
+          minLength: 8
+        realName:
+          type: string
+          maxLength: 80
+          minLength: 0
+        email:
+          type: string
+          maxLength: 120
+          minLength: 0
+        role:
+          type: string
+          enum:
+          - ADMIN
+          - TEACHER
+          - STUDENT
+      required:
+      - password
+      - realName
+      - role
+      - username
+    ApiResponsePageResultWrongQuestionView:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/PageResultWrongQuestionView'
+    PageResultWrongQuestionView:
+      type: object
+      properties:
+        records:
+          type: array
+          items:
+            $ref: '#/components/schemas/WrongQuestionView'
+        total:
+          type: integer
+          format: int64
+        page:
+          type: integer
+          format: int64
+        size:
+          type: integer
+          format: int64
+    WrongQuestionView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        examId:
+          type: integer
+          format: int64
+        examTitle:
+          type: string
+        attemptId:
+          type: integer
+          format: int64
+        content:
+          type: string
+        type:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionItem'
+        correctAnswers:
+          type: array
+          items:
+            type: string
+        analysis:
+          type: string
+        userAnswers:
+          type: array
+          items:
+            type: string
+        score:
+          type: number
+        maxScore:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+    ApiResponseListMapStringObject:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+    ApiResponsePageResultQuestionView:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/PageResultQuestionView'
+    PageResultQuestionView:
+      type: object
+      properties:
+        records:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuestionView'
+        total:
+          type: integer
+          format: int64
+        page:
+          type: integer
+          format: int64
+        size:
+          type: integer
+          format: int64
+    ApiResponseMapStringObject:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+        data:
+          type: object
+          additionalProperties: {}
+    ApiResponsePageResultPaperView:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/PageResultPaperView'
+    PageResultPaperView:
+      type: object
+      properties:
+        records:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaperView'
+        total:
+          type: integer
+          format: int64
+        page:
+          type: integer
+          format: int64
+        size:
+          type: integer
+          format: int64
+    ApiResponsePageResultExamView:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/PageResultExamView'
+    PageResultExamView:
+      type: object
+      properties:
+        records:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExamView'
+        total:
+          type: integer
+          format: int64
+        page:
+          type: integer
+          format: int64
+        size:
+          type: integer
+          format: int64
+    ApiResponsePageResultAttemptResultRow:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/PageResultAttemptResultRow'
+    AttemptResultRow:
+      type: object
+      properties:
+        attemptId:
+          type: integer
+          format: int64
+        studentId:
+          type: integer
+          format: int64
+        username:
+          type: string
+        studentName:
+          type: string
+        examStatus:
+          type: string
+        startedAt:
+          type: string
+          format: date-time
+        deadlineAt:
+          type: string
+          format: date-time
+        submittedAt:
+          type: string
+          format: date-time
+        score:
+          type: number
+        passed:
+          type: boolean
+    PageResultAttemptResultRow:
+      type: object
+      properties:
+        records:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttemptResultRow'
+        total:
+          type: integer
+          format: int64
+        page:
+          type: integer
+          format: int64
+        size:
+          type: integer
+          format: int64
+    ApiResponseListStudentExamView:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentExamView'
+    StudentExamView:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        description:
+          type: string
+        startTime:
+          type: string
+          format: date-time
+        endTime:
+          type: string
+          format: date-time
+        durationMinutes:
+          type: integer
+          format: int32
+        passScore:
+          type: number
+        totalScore:
+          type: number
+        status:
+          type: string
+        attemptId:
+          type: integer
+          format: int64
+        attemptStatus:
+          type: string
+        deadlineAt:
+          type: string
+          format: date-time
+        score:
+          type: number
+        passed:
+          type: boolean
+        canStart:
+          type: boolean
+        serverNow:
+          type: string
+          format: date-time
+    AnswerDetail:
+      type: object
+      properties:
+        questionId:
+          type: integer
+          format: int64
+        content:
+          type: string
+        type:
+          type: string
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/OptionItem'
+        correctAnswers:
+          type: array
+          items:
+            type: string
+        analysis:
+          type: string
+        userAnswers:
+          type: array
+          items:
+            type: string
+        correct:
+          type: boolean
+        score:
+          type: number
+        maxScore:
+          type: number
+    ApiResponseGradeView:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/GradeView'
+    GradeView:
+      type: object
+      properties:
+        attemptId:
+          type: integer
+          format: int64
+        examId:
+          type: integer
+          format: int64
+        examTitle:
+          type: string
+        studentId:
+          type: integer
+          format: int64
+        studentName:
+          type: string
+        score:
+          type: number
+        passScore:
+          type: number
+        totalScore:
+          type: number
+        passed:
+          type: boolean
+        examStatus:
+          type: string
+        submittedAt:
+          type: string
+          format: date-time
+        gradedAt:
+          type: string
+          format: date-time
+        details:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnswerDetail'
+        answersPublished:
+          type: boolean
+    ApiResponsePageResultUserView:
+      type: object
+      properties:
+        code:
+          type: integer
+          format: int32
+        message:
+          type: string
+        data:
+          $ref: '#/components/schemas/PageResultUserView'
+    PageResultUserView:
+      type: object
+      properties:
+        records:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserView'
+        total:
+          type: integer
+          format: int64
+        page:
+          type: integer
+          format: int64
+        size:
+          type: integer
+          format: int64
+  securitySchemes:
+    bearerAuth:
+      type: http
+      name: bearerAuth
+      scheme: bearer
+      bearerFormat: JWT

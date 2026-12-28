@@ -1,0 +1,134 @@
+# ExamFlow 实施检查点
+
+## 检查点 1：环境、Git 与契约基线
+
+- 阶段名称：项目基线
+- 时间：2026-12-25
+- 涉及模块：仓库、文档、OpenAPI、数据库迁移
+- 新增文件：`.gitignore`、`.env.example`、`README.md`、`LICENSE`、`docs/`、`contracts/openapi.yaml`、`database/migrations/V1__baseline.sql`
+- 修改文件：无
+- 数据库变化：新增 `V1__baseline.sql`，12 张业务表
+- API 变化：定义认证、用户、题库、试卷、考试、答题、成绩、错题和仪表盘接口
+- 业务规则变化：固化快照、计时、版本保存、交卷、取消、阅卷恢复、随机组卷规则
+- 实际执行命令：环境版本、端口、服务、浏览器、网络检查；`git init -b main`
+- 测试：环境检查；无业务测试
+- 未解决问题：当前宿主 Docker 不可用；MySQL 版本为 8.0.43
+- 下一阶段：后端基础设施与业务
+- 当前代码状态：未提交
+
+## 检查点 2：后端完整业务与首次启动
+
+- 阶段名称：后端实现与真实迁移
+- 时间：2026-12-25
+- 涉及模块：`backend/src/main/java/com/examflow/**`、迁移和种子
+- 新增文件：Controller、Service、Mapper、Entity、DTO、Security、Config、Scheduler、`demo-data.sql`
+- 修改文件：`backend/pom.xml`、`application.yml`
+- 数据库变化：在专用 `examflow` 库执行 V1，创建 12 张表；写入 3 个演示账号
+- API 变化：实现 29 个路径、40 个操作
+- 业务规则变化：行锁交卷、答案版本、成绩唯一、阅卷租约、取消协调
+- 实际执行命令：`mvn -DskipTests package`、`java -jar backend/target/examflow-backend-1.0.0.jar`、MySQL 种子导入
+- 测试：首次编译发现 7 类类型错误并修复；管理员真实登录成功
+- 未解决问题：初版前端尚未实现
+- 下一阶段：Vue 前端与联调
+- 当前代码状态：后端已编译、已运行
+
+## 检查点 3：Vue 前端与角色页面
+
+- 阶段名称：前端完整页面
+- 时间：2026-12-25
+- 涉及模块：`frontend/src/**`
+- 新增文件：登录、布局、Dashboard、题库、试卷、考试、学生考试、在线答题、成绩、错题、用户页面；HTTP/Auth/Router
+- 修改文件：`frontend/package.json`、Vite、ESLint、Prettier、TypeScript 配置
+- 数据库变化：无
+- API 变化：前端按 OpenAPI 字段接入全部角色接口
+- 业务规则变化：前端显示本地待同步/服务端已保存，冲突载入最新答案，截止倒计时只作显示
+- 实际执行命令：Node 22.17 下 `npm install`、`npm run format`、`npm run lint`、`npm run typecheck`、`npm run build`
+- 测试：修复模板 TypeScript 表达式与隐式类型后，lint、类型、构建全部通过
+- 未解决问题：Vite 提示 Element Plus/ECharts 大 chunk
+- 下一阶段：真实 API 与浏览器联调
+- 当前代码状态：前端生产构建成功
+
+## 检查点 4：真实数据库、并发与定时恢复
+
+- 阶段名称：真实 MySQL 业务验证
+- 时间：2026-12-25
+- 涉及模块：API 脚本、并发脚本、Scheduler、GradingLease
+- 新增文件：`scripts/verify-api.ps1`、`scripts/verify-concurrency.ps1`
+- 修改文件：`AttemptService` 增加并发阅卷等待；租约恢复验证使用真实数据库
+- 数据库变化：验证脚本仅创建独立业务夹具；迁移检查使用独立临时 Schema 后删除
+- API 变化：无
+- 业务规则变化：并发重复交卷等待同一正式成绩返回
+- 实际执行命令：`scripts/verify-api.ps1`、`scripts/verify-concurrency.ps1`、Excel 导入导出 API 调用
+- 测试总数：56
+- 通过数量：56
+- 失败数量：0
+- 跳过数量：0
+- 未执行数量：0
+- 执行错误数量：0
+- 未解决问题：无当前阻塞
+- 下一阶段：浏览器 E2E 与部署材料
+- 当前代码状态：真实 MySQL 业务流程通过
+
+## 检查点 5：浏览器 E2E 与真实截图
+
+- 阶段名称：Edge 端到端验证
+- 时间：2026-12-25
+- 涉及模块：Playwright 配置、浏览器闭环、成绩详情 UI
+- 新增文件：`frontend/playwright.config.ts`、`frontend/e2e/full-flow.spec.ts`、`docs/screenshots/browser-full-flow-result.png`
+- 修改文件：修复开发来源 CORS 白名单；修复 E2E 在开考后刷新状态
+- 数据库变化：E2E 创建题目、试卷、考试、答题、成绩和错题夹具
+- API 变化：无
+- 业务规则变化：无
+- 实际执行命令：`npx playwright test --reporter=list`
+- 测试总数：1
+- 通过数量：1
+- 失败数量：0
+- 跳过数量：0
+- 未执行数量：0
+- 执行错误数量：0
+- 未解决问题：无
+- 下一阶段：统一门禁与交付
+- 当前代码状态：Edge 完整闭环通过
+
+## 检查点 6：统一门禁与最终打包
+
+- 阶段名称：最终验收
+- 时间：2026-12-25 22:11
+- 涉及模块：CI、脚本、全部前后端、文档
+- 新增文件：`scripts/check_*.py`、`check-*.ps1`、`generate_openapi_types.py`、`verify-all.ps1`、`.github/workflows/ci.yml`、Testcontainers 测试、生成的前端类型、完整文档
+- 修改文件：CORS、Excel 导入规范化与逐行事务、管理员无邮箱创建查询、README、架构说明
+- 数据库变化：无新增迁移
+- API 变化：契约 40 操作与 Controller 一致
+- 业务规则变化：无核心语义变化；Excel 导入复用统一校验和规范化
+- 实际执行命令：设置 Node 22 与专用测试 `MYSQL_PWD` 后执行 `scripts/verify-all.ps1`；最终 `mvn -q -DskipTests package`
+- 测试总数：后端 14 + API 27 + 并发 29 + E2E 1 + 前端 4 项门禁 + OpenAPI/数据库/密钥 3 项门禁
+- 通过数量：后端 13；API 27；并发 29；E2E 1；其余静态/集成门禁通过
+- 失败数量：0
+- 跳过数量：1（Testcontainers，无 Docker）
+- 未执行数量：Docker Compose 运行、MySQL 8.4.5 容器、远程 GitHub Actions
+- 执行错误数量：0
+- 未解决问题：虚拟机容器部署待执行；大 chunk 仅性能警告
+- 下一阶段：在 Docker 虚拟机完成部署验收
+- 当前代码状态：Git `main`，工作区为交付文件，未提交、未推送；前后端开发服务与 MySQL 为本次真实验证运行中
+
+## 检查点 7：VirtualBox Docker 部署与最终验收
+
+- 阶段名称：真实 Docker 部署、业务验收和 Testcontainers
+- 时间：2026-12-27
+- 涉及模块：Dockerfile、Compose、Flyway、Nginx、Vue 手动组卷、Element Plus Locale、Testcontainers 与验证脚本
+- 新增文件：`.dockerignore`、`docker/maven-settings.xml`、`docs/DEPENDENCY_LICENSES.md`
+- 修改文件：`backend/Dockerfile`、`frontend/Dockerfile`、`docker-compose.yml`、`application.yml`、`AttemptMapper`/阅卷租约、`MySqlMigrationTest`、`PapersView.vue`、Element 按需插件、Playwright 配置、验证脚本、README 和运行文档
+- 数据库变化：未修改迁移；部署 MySQL 8.4.5 实际执行 V1，含 12 张业务表；Testcontainers 独立库再次执行 V1 并通过唯一约束断言
+- API 变化：无 HTTP 契约变化
+- 业务规则变化：无核心语义变化；阅卷失败释放租约增加令牌与最大尝试次数原子保护
+- 实际执行命令：虚拟机 `docker compose build`、`docker compose up -d`；宿主机部署 API/并发/Playwright；虚拟机 Testcontainers `mvn compiler:testCompile surefire:test`
+- 测试总数：部署 API 39 + 并发 29 + Edge E2E 3 + Testcontainers/JUnit 14 + 宿主前端 4 项门禁 + OpenAPI/数据库/密钥一致性门禁
+- 通过数量：部署 API 39、并发 29、E2E 3、JUnit 14（虚拟机含 Testcontainers 1，0 跳过）、其他门禁全部通过
+- 失败数量：最终运行 0；排查过程中曾发现网络、Flyway 路径、组卷按钮、Locale 和测试启动问题，均已修复并复验
+- 跳过数量：0（虚拟机 Testcontainers）；宿主机直接执行 Maven 时仍按环境条件跳过 1
+- 未执行数量：远程 GitHub Actions、Git 提交与远程推送
+- 执行错误数量：0
+- 未解决问题：MySQL 8.4 上 Flyway 11.7.2 给出“高于已测试 8.1”的警告，但真实迁移和集成测试通过；尚待授权发布远程仓库
+- 下一阶段：获得用户授权后创建安全远程仓库、提交并观察 GitHub Actions
+- 当前代码状态：全部项目文件未提交；虚拟机三个容器 healthy；工作区仅保留源码和已忽略的运行数据
+

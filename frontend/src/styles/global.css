@@ -1,0 +1,153 @@
+:root {
+  font-family:
+    Inter,
+    'PingFang SC',
+    'Microsoft YaHei',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  color: #162a2f;
+  background: #f4f7f5;
+  font-synthesis: none;
+  --ink: #162a2f;
+  --muted: #6d7e80;
+  --brand: #006d77;
+  --brand-dark: #004f57;
+  --brand-soft: #e1f3f1;
+  --amber: #f3a712;
+  --paper: #ffffff;
+  --line: #dce7e4;
+  --danger: #d94f4f;
+  --shadow: 0 18px 50px rgba(18, 54, 57, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  background: radial-gradient(circle at 85% 5%, rgba(0, 109, 119, 0.08), transparent 30%), #f4f7f5;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.page-head h1 {
+  margin: 0;
+  font-family: Georgia, 'Songti SC', serif;
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.page-head p {
+  margin: 7px 0 0;
+  color: var(--muted);
+}
+
+.surface {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(211, 225, 222, 0.85);
+  border-radius: 18px;
+  box-shadow: 0 10px 35px rgba(18, 54, 57, 0.05);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 18px;
+}
+
+.toolbar .spacer {
+  flex: 1;
+}
+
+.table-wrap {
+  padding: 0 18px 18px;
+}
+
+.pagination {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 16px;
+}
+
+.soft-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.empty-state {
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.import-result-message p {
+  margin: 5px 0;
+  line-height: 1.6;
+}
+
+.el-button--primary {
+  --el-button-bg-color: var(--brand);
+  --el-button-border-color: var(--brand);
+  --el-button-hover-bg-color: var(--brand-dark);
+  --el-button-hover-border-color: var(--brand-dark);
+  --el-button-active-bg-color: var(--brand-dark);
+}
+
+.el-table {
+  --el-table-header-bg-color: #f5f9f8;
+  --el-table-row-hover-bg-color: #f4faf9;
+  --el-table-border-color: #e4eeec;
+}
+
+@media (max-width: 760px) {
+  .page-head {
+    flex-direction: column;
+  }
+  .toolbar {
+    align-items: stretch;
+  }
+  .toolbar .el-input,
+  .toolbar .el-select {
+    width: 100% !important;
+  }
+  .toolbar .spacer {
+    display: none;
+  }
+}

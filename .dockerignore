@@ -1,0 +1,15 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+.runtime
+.tools
+outputs
+backend/target
+frontend/node_modules
+frontend/dist
+frontend/test-results
+frontend/playwright-report
+*.log
+*.pid
