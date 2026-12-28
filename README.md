@@ -110,6 +110,13 @@ ExamFlow/
 
 ## 本地启动
 
+先获取代码：
+
+```bash
+git clone https://github.com/msy1409/ExamFlow.git
+cd ExamFlow
+```
+
 ### 1. 创建专用数据库
 
 不要复用其他项目数据库。以有建库权限的 MySQL 账号执行：
@@ -143,6 +150,7 @@ $env:DB_NAME='examflow'
 $env:DB_USERNAME='examflow'
 $env:DB_PASSWORD='替换为强密码'
 $env:JWT_SECRET='至少32字节的随机密钥，不要使用示例值'
+$env:CORS_ALLOWED_ORIGINS='http://localhost:5173,http://127.0.0.1:5173'
 ```
 
 ### 3. 启动后端
@@ -197,7 +205,7 @@ npm run dev
 | 教师 | `teacher` | `Teacher123!` |
 | 学生 | `student` | `Student123!` |
 
-任何非本地环境都必须更换这些账号或至少更换密码。
+这些密码只用于本地首次演示。任何可被他人访问的部署都必须在启用前为三个账号分别设置随机强密码，并同时替换数据库密码和 JWT 密钥。真实 `.env`、`.runtime/`、部署凭据和数据库卷均已由 `.gitignore` 排除，不得提交到 Git。
 
 ## Docker 部署
 
@@ -206,6 +214,8 @@ npm run dev
    ```bash
    cp .env.example .env
    ```
+
+   `MYSQL_PASSWORD`、`MYSQL_ROOT_PASSWORD` 和 `JWT_SECRET` 必须使用独立生成的值。`.env` 已被 Git 忽略，不要提交真实配置。
 
 2. 在 Docker 所在机器或虚拟机中执行：
 
@@ -234,19 +244,20 @@ docker compose exec -T mysql sh -c \
   < database/seeds/demo-data.sql
 ```
 
-### 本次实际部署验证
+首次导入后应立即更换三个演示账号的密码；公开的种子密码不得用于公网部署。
 
-2026-12-27 已在 VirtualBox Ubuntu 22.04.5 虚拟机中完成真实验证：
+### 参考部署验收记录
+
+项目已在真实 Linux Docker 环境中完成以下验证，详细记录见 [项目进度](docs/PROJECT_PROGRESS.md)：
 
 - Docker Engine 29.8.1、Docker Compose v5.5.0。
 - MySQL 8.4.5、Spring Boot 3.5.7、Nginx 1.27.5 三个容器均为 `healthy`。
 - Flyway 从空库成功应用 `V1__baseline.sql`，创建 12 张业务表和版本历史表。
-- 通过 VirtualBox NAT `127.0.0.1:18080 -> 虚拟机:18081` 访问，宿主机浏览器地址为 `http://127.0.0.1:18080/`。
 - 在部署环境中完成 39 项真实 API 检查、29 项并发与恢复检查，以及管理员、教师、学生共 3 项 Edge E2E。
 - Testcontainers 2.0.5 在 Docker 虚拟机中启动独立 MySQL 8.4.5，Flyway 迁移与唯一成绩约束测试 1/1 通过，无跳过。
 - 数据库继续使用独立卷 `examflow_mysql_data`，不与其他项目共享。
 
-本次虚拟机使用国内镜像辅助构建：Maven 依赖使用阿里云公共仓库，MySQL 8.4.5 从 DaoCloud 镜像代理拉取后重标记为官方标签；Compose 与应用配置不依赖本机私有路径。
+Compose 与应用配置不依赖本机私有路径；可按实际网络环境配置 Maven、npm 或容器镜像源。
 
 ## 数据库备份与恢复
 
@@ -270,8 +281,8 @@ mysql -u examflow -p examflow < examflow-backup.sql
 
 ## 测试与验证
 
-GitHub Actions 已在私有仓库 `msy1409/ExamFlow` 真实运行成功：
-[CI run 52229198592](https://github.com/msy1409/ExamFlow/actions/runs/52229198592)。
+GitHub Actions 已在公开仓库 `msy1409/ExamFlow` 真实运行成功：
+[CI run 52232319216](https://github.com/msy1409/ExamFlow/actions/runs/52232319216)。
 其中后端测试步骤包含 Testcontainers 独立 MySQL 8.4.5，不是宿主机的条件跳过结果。
 
 ### 后端单元测试

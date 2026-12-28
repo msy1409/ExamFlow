@@ -1,17 +1,25 @@
 # ExamFlow 项目进度
 
-更新时间：2026-12-27 23:20（Asia/Shanghai）
+更新时间：2026-12-28（Asia/Shanghai）
 
 ## GitHub 发布与远程 CI 最终结果
 
-- 私有仓库：<https://github.com/msy1409/ExamFlow>
+- 公开仓库：<https://github.com/msy1409/ExamFlow>
 - 首次提交：`7f215ab745a82b06b9a33b306076a0797240ba7b`，分支 `main`
 - 部署凭据：Git Credential Manager 已授权账号 `msy1409`；真实令牌未写入项目或文档
 - GitHub Actions 工作流：`CI`，Job `verify`
 - 远程 CI 结论：`success`
-- 运行地址：<https://github.com/msy1409/ExamFlow/actions/runs/52229198592>
+- 最新成功运行：<https://github.com/msy1409/ExamFlow/actions/runs/52232319216>
+- 首次成功运行：<https://github.com/msy1409/ExamFlow/actions/runs/52229198592>
 - 成功步骤：密钥扫描、OpenAPI 校验、后端 Spotless、后端测试/Testcontainers、真实 MySQL 迁移、前端依赖、lint、类型检查、格式检查、生产构建、Docker Compose 语法检查
-- 后续仅修改本项目文档并提交 CI 结果记录，不改变应用代码
+
+## 开源发布收口
+
+- 仓库已按用户授权设为公开，保留 MIT License、问题反馈与部署文档，不公开任何运行凭据。
+- 虚拟机上 `admin`、`teacher`、`student` 三个演示账号已分别轮换为独立随机强密码，并在真实数据库验证新密码登录成功、旧密码失效；凭据文件仅保存在 Git 忽略的本地 `.runtime/`，权限限制为当前系统用户。
+- `.env`、真实环境变体、`.runtime/`、`.tools/`、构建产物、测试结果和数据库数据目录均未跟踪；Git 全历史路径检查未发现这些敏感文件。
+- README 已改为常规源码本地启动与 Docker Compose 部署说明，不写入临时隧道域名或本机私有路径。
+- 按用户决定，本次不购买域名，也不启用固定公网 HTTPS 隧道；开源仓库以本地验证、容器验收记录和 GitHub Actions 结果交付。
 
 ## 最终 Docker 部署状态
 
