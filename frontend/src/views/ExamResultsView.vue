@@ -2,6 +2,8 @@
 import { onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import http from '@/api/http'
+import ContentSkeleton from '@/components/ContentSkeleton.vue'
+import ErrorState from '@/components/ErrorState.vue'
 
 interface Exam {
   id: number
@@ -28,6 +30,7 @@ const exams = ref<Exam[]>([])
 const rows = ref<Row[]>([])
 const total = ref(0)
 const loading = ref(false)
+const loadError = ref('')
 const filters = reactive({
   examId: route.query.examId ? Number(route.query.examId) : (undefined as number | undefined),
   status: '',
@@ -59,6 +62,7 @@ async function loadExams() {
 }
 
 async function loadResults() {
+  loadError.value = ''
   if (!filters.examId) {
     rows.value = []
     total.value = 0
@@ -71,6 +75,8 @@ async function loadResults() {
     })
     rows.value = response.data.data.records
     total.value = response.data.data.total
+  } catch {
+    loadError.value = '成绩记录加载失败，请检查网络连接后重试。'
   } finally {
     loading.value = false
   }
@@ -81,10 +87,17 @@ async function onExamChange() {
   await loadResults()
 }
 
-onMounted(async () => {
-  await loadExams()
+async function reload() {
+  try {
+    await loadExams()
+  } catch {
+    loadError.value = '考试列表加载失败，请稍后重试。'
+    return
+  }
   await loadResults()
-})
+}
+
+onMounted(reload)
 </script>
 
 <template>
@@ -121,72 +134,81 @@ onMounted(async () => {
         <el-button @click="loadResults">刷新</el-button>
       </div>
       <div class="table-wrap">
-        <el-table v-loading="loading" :data="rows">
-          <el-table-column label="学生" min-width="180">
-            <template #default="{ row }">
-              <div class="student">
-                <strong>{{ row.studentName }}</strong
-                ><span>@{{ row.username }}</span>
-              </div>
-            </template>
-          </el-table-column>
-          <el-table-column label="状态" width="110">
-            <template #default="{ row }">
-              <el-tag
-                :type="
-                  row.examStatus === 'GRADED'
-                    ? 'success'
-                    : row.examStatus === 'CANCELLED'
-                      ? 'danger'
-                      : 'warning'
-                "
-                effect="plain"
-              >
-                {{ statusLabel[row.examStatus] || row.examStatus }}
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column label="开始作答" width="150">
-            <template #default="{ row }">{{ format(row.startedAt) }}</template>
-          </el-table-column>
-          <el-table-column label="交卷时间" width="150">
-            <template #default="{ row }">{{ format(row.submittedAt) }}</template>
-          </el-table-column>
-          <el-table-column label="成绩" width="90">
-            <template #default="{ row }">
-              <strong class="score">{{ row.score ?? '—' }}</strong>
-            </template>
-          </el-table-column>
-          <el-table-column label="结果" width="90">
-            <template #default="{ row }">
-              <span v-if="row.passed === true" class="pass">通过</span>
-              <span v-else-if="row.passed === false" class="fail">未通过</span>
-              <span v-else>—</span>
-            </template>
-          </el-table-column>
-          <el-table-column label="操作" width="110" fixed="right">
-            <template #default="{ row }">
-              <el-button
-                v-if="row.score != null"
-                link
-                type="primary"
-                @click="router.push(`/results/${row.attemptId}`)"
-              >
-                答题详情
-              </el-button>
-            </template>
-          </el-table-column>
-          <template #empty><div class="empty-state">该考试暂无参与记录</div></template>
-        </el-table>
-        <div class="pagination">
-          <el-pagination
-            v-model:current-page="filters.page"
-            :page-size="filters.size"
-            :total="total"
-            layout="total, prev, pager, next"
-            @current-change="loadResults"
-          />
-        </div>
+        <ContentSkeleton v-if="loading && !rows.length" variant="table" :columns="7" :rows="9" />
+        <ErrorState
+          v-else-if="loadError"
+          title="成绩记录加载失败"
+          :description="loadError"
+          @retry="reload"
+        />
+        <template v-else>
+          <el-table v-loading="loading && rows.length > 0" :data="rows">
+            <el-table-column label="学生" min-width="180">
+              <template #default="{ row }">
+                <div class="student">
+                  <strong>{{ row.studentName }}</strong
+                  ><span>@{{ row.username }}</span>
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column label="状态" width="110" align="center">
+              <template #default="{ row }">
+                <el-tag
+                  :type="
+                    row.examStatus === 'GRADED'
+                      ? 'success'
+                      : row.examStatus === 'CANCELLED'
+                        ? 'danger'
+                        : 'warning'
+                  "
+                  effect="plain"
+                >
+                  {{ statusLabel[row.examStatus] || row.examStatus }}
+                </el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="开始作答" width="150" align="center">
+              <template #default="{ row }">{{ format(row.startedAt) }}</template>
+            </el-table-column>
+            <el-table-column label="交卷时间" width="150" align="center">
+              <template #default="{ row }">{{ format(row.submittedAt) }}</template>
+            </el-table-column>
+            <el-table-column label="成绩" width="90" align="right">
+              <template #default="{ row }">
+                <strong class="score">{{ row.score ?? '—' }}</strong>
+              </template>
+            </el-table-column>
+            <el-table-column label="结果" width="90" align="center">
+              <template #default="{ row }">
+                <span v-if="row.passed === true" class="pass">通过</span>
+                <span v-else-if="row.passed === false" class="fail">未通过</span>
+                <span v-else>—</span>
+              </template>
+            </el-table-column>
+            <el-table-column label="操作" width="110" fixed="right" align="center">
+              <template #default="{ row }">
+                <el-button
+                  v-if="row.score != null"
+                  link
+                  type="primary"
+                  @click="router.push(`/results/${row.attemptId}`)"
+                >
+                  答题详情
+                </el-button>
+              </template>
+            </el-table-column>
+            <template #empty><div class="empty-state">该考试暂无参与记录</div></template>
+          </el-table>
+          <div v-if="total > 0" class="pagination">
+            <el-pagination
+              v-model:current-page="filters.page"
+              :page-size="filters.size"
+              :total="total"
+              layout="total, prev, pager, next"
+              @current-change="loadResults"
+            />
+          </div>
+        </template>
       </div>
     </section>
   </div>
@@ -203,8 +225,9 @@ onMounted(async () => {
   font-size: 11px;
 }
 .score {
-  font-family: Georgia, serif;
+  font-family: var(--font-display);
   font-size: 19px;
+  font-weight: 720;
 }
 .pass {
   color: #27805e;

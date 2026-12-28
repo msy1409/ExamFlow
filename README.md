@@ -2,9 +2,9 @@
 
 ExamFlow 是一个轻量级、可自部署、可二次开发的在线考试系统。它面向学校、培训机构和教学组织，第一版聚焦单选、多选、判断题，提供从题库、组卷、发布、在线答题、自动保存、交卷、自动阅卷到成绩、错题和统计的完整闭环。
 
-![浏览器端到端验证生成的真实成绩详情](docs/screenshots/browser-full-flow-result.png)
+![清理后真实部署中的用户管理页面](docs/screenshots/release-clean-admin-users.png)
 
-> 上图由 Playwright 使用本机 Edge 完成整场考试后截取，不是静态设计稿。
+> 上图由本机 Edge 在清空 E2E/联调夹具、仅保留三个演示账号的真实部署中截取，不是静态设计稿或手机套壳。
 
 ## 核心功能
 
@@ -18,6 +18,8 @@ ExamFlow 是一个轻量级、可自部署、可二次开发的在线考试系�
 - 幂等交卷、唯一正式成绩、自动阅卷
 - 数据库阅卷租约、过期任务恢复和有限重试
 - 考试成绩、逐题详情、错题本与 ECharts 真实统计
+- 统一 SaaS 视觉设计系统、分组导航、响应式三角色工作台和专业化数据看板
+- 共享表格/卡片骨架屏、空状态、错误重试、低饱和状态标签与收敛后的行内操作
 - Docker Compose、Nginx、健康检查、Flyway 和 CI
 
 ## 技术栈
@@ -193,7 +195,7 @@ npm ci
 npm run dev
 ```
 
-访问 `http://localhost:5173`。Vite 将 `/api` 代理到 `http://127.0.0.1:8080`。
+访问 `http://localhost:5173`。Vite 默认将 `/api` 代理到 `http://127.0.0.1:8080`；连接其他本地或虚拟化部署入口时，可通过 `VITE_API_PROXY_TARGET` 覆盖代理目标。
 
 ## 演示账号
 
@@ -258,6 +260,12 @@ docker compose exec -T mysql sh -c \
 - 数据库继续使用独立卷 `examflow_mysql_data`，不与其他项目共享。
 
 Compose 与应用配置不依赖本机私有路径；可按实际网络环境配置 Maven、npm 或容器镜像源。
+
+### 前端构建与交付说明
+
+标准部署方式是执行 `docker compose build frontend`，由 `frontend/Dockerfile` 在 Node 22 阶段运行类型检查和生产构建。GitHub Actions 的 Linux runner 可直接按此流程构建。
+
+在本次 VirtualBox 共享 CPU 环境中，源码构建阶段的 `vue-tsc` 约耗时 9 分半，连同镜像元数据和导出，单次 Compose 构建可能达到 15–20 分钟。最后一轮移动端样式微调在完成本地 lint、类型检查、格式检查和生产构建后，将这份经过相同检查的 `dist` 打成 Nginx 镜像用于立即部署；虚拟机中的源码也已同步。项目 Dockerfile 未改变，后续执行 `docker compose build frontend` 仍会从最终源码完整复现，只是需要预留上述构建时间。
 
 ## 数据库备份与恢复
 
@@ -333,7 +341,11 @@ cd frontend
 npx playwright test
 ```
 
+测试默认使用 README 中的本地演示密码。若部署环境已轮换账号密码，可分别设置 `EXAMFLOW_ADMIN_PASSWORD`、`EXAMFLOW_TEACHER_PASSWORD`、`EXAMFLOW_STUDENT_PASSWORD`，并通过 `EXAMFLOW_BASE_URL` 指向实际部署地址。
+
 测试使用本机 Edge，覆盖学生登录、进入考试、断网保存失败反馈、恢复重试、刷新恢复答案、交卷、阅卷和成绩页，并生成真实截图。
+
+Playwright 会创建用户、题目、试卷和考试夹具。发布或截图前应使用专用测试库，或在验证结束后清理这些夹具并保留数据库备份；不要将 E2E 数据写入默认种子。
 
 ### 统一门禁
 

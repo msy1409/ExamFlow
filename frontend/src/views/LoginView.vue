@@ -11,7 +11,7 @@ const route = useRoute()
 const mode = ref<'login' | 'register'>('login')
 const loading = ref(false)
 const formRef = ref<FormInstance>()
-const loginForm = reactive({ username: 'teacher', password: '' })
+const loginForm = reactive({ username: '', password: '' })
 const registerForm = reactive({ username: '', realName: '', email: '', password: '' })
 
 const loginRules: FormRules = {
@@ -170,7 +170,7 @@ async function submitRegister() {
           </button>
         </div>
         <p v-if="mode === 'login'" class="demo">
-          演示账号：admin / teacher / student（密码见 README）
+          演示账号：admin / teacher / student（密码由部署管理员配置）
         </p>
       </div>
     </section>
@@ -181,8 +181,8 @@ async function submitRegister() {
 .login-page {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: minmax(420px, 1.08fr) minmax(420px, 0.92fr);
-  background: #f5f8f6;
+  grid-template-columns: minmax(440px, 1.06fr) minmax(440px, 0.94fr);
+  background: var(--bg);
 }
 .story {
   position: relative;
@@ -192,8 +192,9 @@ async function submitRegister() {
   overflow: hidden;
   color: #fff;
   background:
-    linear-gradient(145deg, rgba(7, 57, 62, 0.94), rgba(8, 77, 82, 0.92)),
-    repeating-linear-gradient(115deg, transparent 0 36px, rgba(255, 255, 255, 0.04) 37px 38px);
+    radial-gradient(circle at 86% 12%, rgba(59, 207, 191, 0.22), transparent 22rem),
+    radial-gradient(circle at 20% 110%, rgba(67, 125, 214, 0.18), transparent 25rem),
+    linear-gradient(145deg, #071f33, #0a3b52 65%, #0d5663);
 }
 .story::before,
 .story::after {
@@ -203,18 +204,20 @@ async function submitRegister() {
   border: 1px solid rgba(163, 226, 219, 0.17);
 }
 .story::before {
-  width: 470px;
-  height: 470px;
-  right: -260px;
-  top: -160px;
-  box-shadow: 0 0 0 70px rgba(151, 219, 213, 0.04);
+  width: 520px;
+  height: 520px;
+  right: -290px;
+  top: -190px;
+  border-color: rgba(138, 224, 215, 0.15);
+  box-shadow: 0 0 0 76px rgba(151, 219, 213, 0.025);
 }
 .story::after {
-  width: 240px;
-  height: 240px;
-  left: -130px;
-  bottom: -80px;
-  background: rgba(243, 181, 47, 0.09);
+  width: 260px;
+  height: 260px;
+  left: -145px;
+  bottom: -95px;
+  background: rgba(227, 163, 60, 0.07);
+  border-color: rgba(240, 188, 90, 0.12);
 }
 .story-inner {
   position: relative;
@@ -225,9 +228,10 @@ async function submitRegister() {
 .mobile-logo {
   display: flex;
   align-items: center;
-  font-family: Georgia, 'Songti SC', serif;
-  font-weight: 800;
-  font-size: 25px;
+  font-family: var(--font-display);
+  font-weight: 760;
+  font-size: 22px;
+  letter-spacing: -0.035em;
 }
 .logo span,
 .mobile-logo span {
@@ -237,8 +241,8 @@ async function submitRegister() {
   place-items: center;
   margin-right: -1px;
   border-radius: 13px 0 0 13px;
-  background: #f3b52f;
-  color: #123b40;
+  background: linear-gradient(145deg, #31c8b6, #1684a0);
+  color: #fff;
 }
 .logo i,
 .mobile-logo i {
@@ -248,52 +252,59 @@ async function submitRegister() {
   place-items: center;
   margin-right: 12px;
   border-radius: 0 13px 13px 0;
-  background: #fff;
-  color: #123b40;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
   font-style: normal;
 }
 .eyebrow,
 .kicker {
   margin: 60px 0 14px;
-  color: #7bd4cb;
+  color: #72ded3;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.22em;
 }
 h1 {
   margin: 0;
-  font-family: Georgia, 'Songti SC', serif;
-  font-size: clamp(48px, 6.2vw, 88px);
-  line-height: 1.03;
-  letter-spacing: -0.055em;
+  font-family: var(--font-display);
+  font-size: clamp(46px, 5.7vw, 78px);
+  font-weight: 760;
+  line-height: 1.08;
+  letter-spacing: -0.06em;
 }
 h1 em {
-  color: #f4bd45;
+  color: #70ded2;
   font-style: normal;
 }
 .lead {
   max-width: 560px;
   margin: 30px 0;
-  color: #bdd6d4;
-  font-size: 17px;
+  color: #afc8d6;
+  font-size: 16px;
   line-height: 1.8;
 }
 .proof {
   display: grid;
-  gap: 13px;
+  max-width: 470px;
+  gap: 8px;
   color: #e2efed;
 }
 .proof div {
   display: flex;
   align-items: center;
   gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.045);
+  font-size: 12px;
 }
 .proof .el-icon {
-  width: 23px;
-  height: 23px;
-  border-radius: 50%;
-  background: rgba(123, 212, 203, 0.15);
-  color: #83ded5;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: rgba(112, 222, 210, 0.13);
+  color: #70ded2;
 }
 .quote {
   display: flex;
@@ -305,9 +316,9 @@ h1 em {
   color: #9ebdbc;
 }
 .quote span {
-  font-family: Georgia, serif;
+  font-family: var(--font-display);
   font-size: 29px;
-  color: #f4bd45;
+  color: #70ded2;
 }
 .quote p {
   margin: 0;
@@ -315,10 +326,17 @@ h1 em {
 .access {
   display: grid;
   place-items: center;
-  padding: 42px clamp(28px, 6vw, 92px);
+  padding: 42px clamp(28px, 5vw, 80px);
+  background:
+    radial-gradient(circle at 100% 0, rgba(22, 132, 160, 0.07), transparent 24rem), #f8fafc;
 }
 .access-card {
-  width: min(100%, 460px);
+  width: min(100%, 500px);
+  padding: clamp(30px, 4vw, 46px);
+  border: 1px solid rgba(218, 228, 238, 0.95);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 22px 60px rgba(20, 44, 72, 0.1);
 }
 .mobile-logo {
   display: none;
@@ -330,8 +348,10 @@ h1 em {
 }
 h2 {
   margin: 0;
-  font-family: Georgia, 'Songti SC', serif;
-  font-size: 38px;
+  color: var(--ink-strong);
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 750;
   letter-spacing: -0.04em;
 }
 .hint {
@@ -340,9 +360,9 @@ h2 {
 }
 .submit {
   width: 100%;
-  height: 48px;
+  height: 50px;
   margin-top: 6px;
-  border-radius: 11px;
+  border-radius: 12px;
   font-weight: 700;
 }
 .two-col {
@@ -366,10 +386,11 @@ h2 {
 }
 .demo {
   margin-top: 22px;
-  padding: 11px;
-  border-radius: 10px;
-  background: #edf4f2;
-  color: #70817f;
+  padding: 12px;
+  border: 1px solid rgba(13, 96, 122, 0.08);
+  border-radius: 11px;
+  background: var(--brand-soft);
+  color: #5d7385;
   text-align: center;
   font-size: 11px;
 }
@@ -382,6 +403,7 @@ h2 {
   }
   .access {
     min-height: 100vh;
+    padding: 24px 18px;
   }
   .mobile-logo {
     display: flex;

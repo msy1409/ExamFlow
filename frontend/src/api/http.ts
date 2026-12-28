@@ -22,7 +22,13 @@ http.interceptors.response.use(
   (response) => response,
   (error: AxiosError<ApiEnvelope<unknown>>) => {
     const status = error.response?.status
-    const message = error.response?.data?.message || error.message || '请求失败'
+    const fallbackMessage =
+      error.code === 'ECONNABORTED'
+        ? '请求超时，请稍后重试'
+        : !error.response
+          ? '网络连接异常，请检查网络后重试'
+          : '请求失败，请稍后重试'
+    const message = error.response?.data?.message || fallbackMessage
     const isLogin = error.config?.url?.includes('/auth/login')
     if (status === 401 && !isLogin) {
       localStorage.removeItem('examflow_token')

@@ -4,6 +4,8 @@ import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Clock, EditPen, Right } from '@element-plus/icons-vue'
 import http from '@/api/http'
+import ContentSkeleton from '@/components/ContentSkeleton.vue'
+import ErrorState from '@/components/ErrorState.vue'
 
 interface StudentExam {
   id: number
@@ -26,6 +28,7 @@ interface StudentExam {
 
 const router = useRouter()
 const loading = ref(false)
+const loadError = ref('')
 const starting = ref<number>()
 const records = ref<StudentExam[]>([])
 const filter = ref<'all' | 'available' | 'history'>('all')
@@ -62,9 +65,12 @@ function stateClass(exam: StudentExam) {
 
 async function load() {
   loading.value = true
+  loadError.value = ''
   try {
     const response = await http.get('/exams/mine')
     records.value = response.data.data
+  } catch {
+    loadError.value = '考试安排加载失败，请检查网络连接后重试。'
   } finally {
     loading.value = false
   }
@@ -112,7 +118,14 @@ onMounted(load)
       />
     </section>
 
-    <section v-loading="loading" class="exam-grid">
+    <ContentSkeleton v-if="loading && !records.length" variant="cards" :rows="6" />
+    <ErrorState
+      v-else-if="loadError"
+      title="考试安排加载失败"
+      :description="loadError"
+      @retry="load"
+    />
+    <section v-else v-loading="loading && records.length > 0" class="exam-grid">
       <article v-for="exam in filtered" :key="exam.id" class="exam-card surface">
         <div class="card-accent" :class="stateClass(exam)" />
         <div class="card-top">
@@ -170,98 +183,139 @@ onMounted(load)
 <style scoped>
 .exam-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(315px, 1fr));
+  gap: 18px;
   min-height: 220px;
 }
 .exam-card {
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 390px;
-  padding: 24px;
+  min-height: 408px;
+  padding: 22px 22px 20px;
   overflow: hidden;
+  background: rgba(255, 255, 255, 0.97);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+.exam-card::before {
+  content: '';
+  position: absolute;
+  top: -80px;
+  right: -70px;
+  width: 180px;
+  height: 180px;
+  border: 26px solid rgba(13, 96, 122, 0.035);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.exam-card:hover {
+  border-color: rgba(176, 195, 211, 0.95);
+  box-shadow: 0 18px 42px rgba(20, 44, 72, 0.1);
+  transform: translateY(-3px);
 }
 .card-accent {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
-  height: 4px;
-  background: #bdc9c7;
+  height: 3px;
+  background: #b6c5d2;
 }
 .card-accent.ready {
-  background: var(--brand);
+  background: linear-gradient(90deg, var(--brand), var(--brand-bright));
 }
 .card-accent.pass {
-  background: #3a9d78;
+  background: linear-gradient(90deg, var(--teal), #43c4a7);
 }
 .card-accent.fail {
-  background: #d96a56;
+  background: linear-gradient(90deg, #dd6d72, #e99b88);
 }
 .card-top {
+  position: relative;
+  z-index: 1;
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 .state {
-  padding: 5px 9px;
+  padding: 5px 10px;
+  border: 1px solid rgba(111, 130, 149, 0.1);
   border-radius: 999px;
-  background: #edf2f1;
-  color: #71817f;
-  font-size: 11px;
-  font-weight: 700;
+  background: #f0f4f7;
+  color: #617488;
+  font-size: 10px;
+  font-weight: 750;
 }
 .state.ready {
   background: var(--brand-soft);
-  color: var(--brand-dark);
+  color: var(--brand-strong);
 }
 .state.pass {
-  background: #e0f3e9;
-  color: #287557;
+  background: var(--success-soft);
+  color: var(--success);
 }
 .state.fail {
-  background: #fce7e3;
-  color: #b64f3f;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 .duration {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 10px;
+  font-weight: 600;
 }
 .exam-card h2 {
-  margin: 20px 0 8px;
-  font-family: Georgia, 'Songti SC', serif;
-  font-size: 23px;
-  letter-spacing: -0.03em;
+  position: relative;
+  z-index: 1;
+  margin: 19px 0 8px;
+  color: var(--ink-strong);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 730;
+  letter-spacing: -0.035em;
+  line-height: 1.35;
 }
 .exam-card > p {
-  min-height: 40px;
-  margin: 0 0 20px;
+  position: relative;
+  z-index: 1;
+  min-height: 42px;
+  margin: 0 0 18px;
   color: var(--muted);
-  font-size: 12px;
-  line-height: 1.65;
+  font-size: 11px;
+  line-height: 1.7;
 }
 .meta {
+  position: relative;
+  z-index: 1;
   display: grid;
-  gap: 10px;
-  padding: 15px;
-  border-radius: 12px;
-  background: #f6f9f8;
+  gap: 0;
+  padding: 5px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 13px;
+  background: var(--paper-soft);
 }
 .meta div {
   display: flex;
   justify-content: space-between;
   gap: 10px;
-  font-size: 11px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 10px;
+}
+.meta div:last-child {
+  border-bottom: 0;
 }
 .meta span {
   color: var(--muted);
 }
 .meta strong {
-  font-weight: 600;
+  color: var(--ink-soft);
+  font-weight: 650;
   text-align: right;
 }
 .score-strip {
@@ -269,37 +323,41 @@ onMounted(load)
   align-items: baseline;
   gap: 5px;
   margin-top: 14px;
-  color: var(--brand-dark);
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--brand-strong);
 }
 .score-strip span {
   margin-right: auto;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 10px;
+  font-weight: 650;
 }
 .score-strip strong {
-  font-family: Georgia, serif;
-  font-size: 30px;
+  font-family: var(--font-display);
+  font-size: 29px;
+  font-weight: 760;
+  letter-spacing: -0.04em;
 }
 .score-strip small {
   color: var(--muted);
 }
 .deadline {
   margin-top: 13px;
-  color: #a66d04;
-  font-size: 11px;
+  padding: 9px 11px;
+  border-radius: 9px;
+  background: var(--warning-soft);
+  color: var(--warning);
+  font-size: 10px;
+  font-weight: 600;
 }
 .exam-card .el-button {
   width: 100%;
   margin-top: auto;
-  border-radius: 10px;
+  border-radius: 11px;
 }
 .empty-state {
   grid-column: 1 / -1;
-}
-@media (max-width: 1100px) {
-  .exam-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 @media (max-width: 680px) {
   .exam-grid {

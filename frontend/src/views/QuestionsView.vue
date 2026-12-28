@@ -3,6 +3,8 @@ import { computed, h, onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 import { Download, Plus, Search, Upload } from '@element-plus/icons-vue'
 import http from '@/api/http'
+import ContentSkeleton from '@/components/ContentSkeleton.vue'
+import ErrorState from '@/components/ErrorState.vue'
 
 interface OptionItem {
   key: string
@@ -21,6 +23,7 @@ interface Question {
 }
 
 const loading = ref(false)
+const loadError = ref('')
 const saving = ref(false)
 const importing = ref(false)
 const dialogVisible = ref(false)
@@ -66,10 +69,13 @@ const difficultyClass: Record<string, string> = { EASY: 'easy', MEDIUM: 'medium'
 
 async function load() {
   loading.value = true
+  loadError.value = ''
   try {
     const response = await http.get('/questions', { params: filters })
     records.value = response.data.data.records
     total.value = response.data.data.total
+  } catch {
+    loadError.value = '题库数据加载失败，请检查网络连接后重试。'
   } finally {
     loading.value = false
   }
@@ -275,48 +281,57 @@ onMounted(load)
         <el-button :icon="Download" @click="exportFile">导出 Excel</el-button>
       </div>
       <div class="table-wrap">
-        <el-table v-loading="loading" :data="records" row-key="id">
-          <el-table-column label="题目内容" min-width="330">
-            <template #default="{ row }">
-              <div class="question-cell">
-                <strong>{{ row.content }}</strong>
-                <span>{{ formatOptions(row.options) }}</span>
-              </div>
-            </template>
-          </el-table-column>
-          <el-table-column label="题型" width="100">
-            <template #default="{ row }">
-              <span class="soft-tag">{{ typeLabel[row.type] }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column prop="category" label="分类" width="120" show-overflow-tooltip />
-          <el-table-column label="难度" width="90">
-            <template #default="{ row }">
-              <span class="difficulty" :class="difficultyClass[row.difficulty]">
-                {{ difficultyLabel[row.difficulty] }}
-              </span>
-            </template>
-          </el-table-column>
-          <el-table-column label="正确答案" width="105">
-            <template #default="{ row }">{{ row.correctAnswers.join('、') }}</template>
-          </el-table-column>
-          <el-table-column label="操作" width="125" fixed="right">
-            <template #default="{ row }">
-              <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
-              <el-button link type="danger" @click="remove(row)">删除</el-button>
-            </template>
-          </el-table-column>
-          <template #empty><div class="empty-state">还没有符合条件的题目</div></template>
-        </el-table>
-        <div class="pagination">
-          <el-pagination
-            v-model:current-page="filters.page"
-            v-model:page-size="filters.size"
-            :total="total"
-            layout="total, prev, pager, next"
-            @current-change="load"
-          />
-        </div>
+        <ContentSkeleton v-if="loading && !records.length" variant="table" :columns="6" :rows="8" />
+        <ErrorState
+          v-else-if="loadError"
+          title="题库加载失败"
+          :description="loadError"
+          @retry="load"
+        />
+        <template v-else>
+          <el-table v-loading="loading && records.length > 0" :data="records" row-key="id">
+            <el-table-column label="题目内容" min-width="330">
+              <template #default="{ row }">
+                <div class="question-cell">
+                  <strong>{{ row.content }}</strong>
+                  <span>{{ formatOptions(row.options) }}</span>
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column label="题型" width="100" align="center">
+              <template #default="{ row }">
+                <span class="soft-tag">{{ typeLabel[row.type] }}</span>
+              </template>
+            </el-table-column>
+            <el-table-column prop="category" label="分类" width="120" show-overflow-tooltip />
+            <el-table-column label="难度" width="90" align="center">
+              <template #default="{ row }">
+                <span class="difficulty" :class="difficultyClass[row.difficulty]">
+                  {{ difficultyLabel[row.difficulty] }}
+                </span>
+              </template>
+            </el-table-column>
+            <el-table-column label="正确答案" width="105" align="center">
+              <template #default="{ row }">{{ row.correctAnswers.join('、') }}</template>
+            </el-table-column>
+            <el-table-column label="操作" width="150" fixed="right">
+              <template #default="{ row }">
+                <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
+                <el-button link type="danger" @click="remove(row)">删除</el-button>
+              </template>
+            </el-table-column>
+            <template #empty><div class="empty-state">还没有符合条件的题目</div></template>
+          </el-table>
+          <div v-if="total > 0" class="pagination">
+            <el-pagination
+              v-model:current-page="filters.page"
+              v-model:page-size="filters.size"
+              :total="total"
+              layout="total, prev, pager, next"
+              @current-change="load"
+            />
+          </div>
+        </template>
       </div>
     </section>
 

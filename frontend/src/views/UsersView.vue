@@ -4,6 +4,8 @@ import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'elem
 import { Plus, Search } from '@element-plus/icons-vue'
 import http from '@/api/http'
 import { useAuthStore } from '@/stores/auth'
+import ContentSkeleton from '@/components/ContentSkeleton.vue'
+import ErrorState from '@/components/ErrorState.vue'
 
 interface User {
   id: number
@@ -17,6 +19,7 @@ interface User {
 
 const auth = useAuthStore()
 const loading = ref(false)
+const loadError = ref('')
 const saving = ref(false)
 const dialogVisible = ref(false)
 const records = ref<User[]>([])
@@ -52,10 +55,13 @@ const roleLabel: Record<string, string> = { ADMIN: '管理员', TEACHER: '教师
 
 async function load() {
   loading.value = true
+  loadError.value = ''
   try {
     const response = await http.get('/admin/users', { params: filters })
     records.value = response.data.data.records
     total.value = response.data.data.total
+  } catch {
+    loadError.value = '用户数据加载失败，请检查网络连接后重试。'
   } finally {
     loading.value = false
   }
@@ -148,70 +154,82 @@ onMounted(load)
         >
           <el-option label="已启用" :value="true" /><el-option label="已停用" :value="false" />
         </el-select>
-        <el-button @click="search">查询</el-button>
+        <el-button :icon="Search" @click="search">查询</el-button>
       </div>
       <div class="table-wrap">
-        <el-table v-loading="loading" :data="records">
-          <el-table-column label="用户" min-width="220">
-            <template #default="{ row }">
-              <div class="user-cell">
-                <span>{{ row.realName.slice(0, 1) }}</span>
-                <div>
-                  <strong>{{ row.realName }}</strong
-                  ><small>@{{ row.username }} · {{ row.email || '未填写邮箱' }}</small>
+        <ContentSkeleton v-if="loading && !records.length" variant="table" :columns="4" :rows="9" />
+        <ErrorState
+          v-else-if="loadError"
+          title="用户列表加载失败"
+          :description="loadError"
+          @retry="load"
+        />
+        <template v-else>
+          <el-table v-loading="loading && records.length > 0" :data="records">
+            <el-table-column label="用户" min-width="220">
+              <template #default="{ row }">
+                <div class="user-cell">
+                  <span>{{ row.realName.slice(0, 1) }}</span>
+                  <div>
+                    <strong>{{ row.realName }}</strong
+                    ><small>@{{ row.username }} · {{ row.email || '未填写邮箱' }}</small>
+                  </div>
                 </div>
-              </div>
-            </template>
-          </el-table-column>
-          <el-table-column label="角色" width="150">
-            <template #default="{ row }">
-              <el-select
-                :model-value="row.role"
-                size="small"
-                :disabled="row.id === auth.user?.id"
-                @change="changeRole(row, $event)"
-              >
-                <el-option
-                  v-for="(label, value) in roleLabel"
-                  :key="value"
-                  :label="label"
-                  :value="value"
+              </template>
+            </el-table-column>
+            <el-table-column label="角色" width="150" align="center">
+              <template #default="{ row }">
+                <el-select
+                  :model-value="row.role"
+                  size="small"
+                  :disabled="row.id === auth.user?.id"
+                  @change="changeRole(row, $event)"
+                >
+                  <el-option
+                    v-for="(label, value) in roleLabel"
+                    :key="value"
+                    :label="label"
+                    :value="value"
+                  />
+                </el-select>
+              </template>
+            </el-table-column>
+            <el-table-column label="启用状态" width="120" align="center">
+              <template #default="{ row }">
+                <el-switch
+                  :model-value="row.enabled"
+                  :disabled="row.id === auth.user?.id"
+                  inline-prompt
+                  active-text="启用"
+                  inactive-text="停用"
+                  @change="toggleEnabled(row, Boolean($event))"
                 />
-              </el-select>
+              </template>
+            </el-table-column>
+            <el-table-column label="创建时间" width="180" align="right">
+              <template #default="{ row }">
+                {{
+                  new Date(row.createdAt).toLocaleString('zh-CN', {
+                    dateStyle: 'medium',
+                    timeStyle: 'short',
+                  })
+                }}
+              </template>
+            </el-table-column>
+            <template #empty>
+              <div class="empty-state">没有符合条件的用户，可调整筛选条件或创建新账号</div>
             </template>
-          </el-table-column>
-          <el-table-column label="启用状态" width="120">
-            <template #default="{ row }">
-              <el-switch
-                :model-value="row.enabled"
-                :disabled="row.id === auth.user?.id"
-                inline-prompt
-                active-text="启用"
-                inactive-text="停用"
-                @change="toggleEnabled(row, Boolean($event))"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column label="创建时间" width="170">
-            <template #default="{ row }">
-              {{
-                new Date(row.createdAt).toLocaleString('zh-CN', {
-                  dateStyle: 'medium',
-                  timeStyle: 'short',
-                })
-              }}
-            </template>
-          </el-table-column>
-        </el-table>
-        <div class="pagination">
-          <el-pagination
-            v-model:current-page="filters.page"
-            :page-size="filters.size"
-            :total="total"
-            layout="total, prev, pager, next"
-            @current-change="load"
-          />
-        </div>
+          </el-table>
+          <div v-if="total > 0" class="pagination">
+            <el-pagination
+              v-model:current-page="filters.page"
+              :page-size="filters.size"
+              :total="total"
+              layout="total, prev, pager, next"
+              @current-change="load"
+            />
+          </div>
+        </template>
       </div>
     </section>
 
@@ -258,9 +276,9 @@ onMounted(load)
   display: grid;
   place-items: center;
   border-radius: 10px;
-  background: var(--brand-soft);
-  color: var(--brand-dark);
-  font-weight: 800;
+  background: linear-gradient(145deg, var(--brand-soft), var(--teal-soft));
+  color: var(--brand-strong);
+  font-weight: 750;
 }
 .user-cell strong,
 .user-cell small {

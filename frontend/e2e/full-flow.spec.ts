@@ -1,5 +1,8 @@
 import { expect, test, type APIRequestContext } from '@playwright/test'
 
+const teacherPassword = process.env.EXAMFLOW_TEACHER_PASSWORD || 'Teacher123!'
+const studentPassword = process.env.EXAMFLOW_STUDENT_PASSWORD || 'Student123!'
+
 function localDateTime(millisecondsFromNow: number) {
   const date = new Date(Date.now() + millisecondsFromNow)
   const pad = (value: number) => String(value).padStart(2, '0')
@@ -17,8 +20,8 @@ async function loginApi(
 }
 
 test('教师发布快照后，学生完成断网重试、刷新恢复、交卷和成绩查看', async ({ page, request }) => {
-  const teacher = await loginApi(request, 'teacher', 'Teacher123!')
-  const student = await loginApi(request, 'student', 'Student123!')
+  const teacher = await loginApi(request, 'teacher', teacherPassword)
+  const student = await loginApi(request, 'student', studentPassword)
   const suffix = Date.now().toString().slice(-8)
   const auth = { Authorization: `Bearer ${teacher.token}` }
 
@@ -97,7 +100,7 @@ test('教师发布快照后，学生完成断网重试、刷新恢复、交卷�
 
   await page.goto('/login')
   await page.getByPlaceholder('请输入用户名').fill('student')
-  await page.getByPlaceholder('请输入密码').fill('Student123!')
+  await page.getByPlaceholder('请输入密码').fill(studentPassword)
   await page.getByTestId('login-submit').click()
   await expect(page).toHaveURL(/\/dashboard/)
   await expect(page.getByRole('heading', { name: /好，演示学生/ })).toBeVisible()
@@ -145,6 +148,8 @@ test('教师发布快照后，学生完成断网重试、刷新恢复、交卷�
   await expect(page.locator('.score-ring strong')).toHaveText('10')
   await expect(page.getByText('回答正确')).toHaveCount(1)
   await expect(page.getByText('回答错误')).toHaveCount(1)
+  await expect(page.locator('.el-loading-mask')).toHaveCount(0)
+  await expect(page.locator('.el-message')).toHaveCount(0)
 
   await page.screenshot({
     path: '../docs/screenshots/browser-full-flow-result.png',

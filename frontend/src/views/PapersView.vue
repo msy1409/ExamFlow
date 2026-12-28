@@ -7,8 +7,10 @@ import {
   type FormRules,
   type TableInstance,
 } from 'element-plus'
-import { Delete, Plus } from '@element-plus/icons-vue'
+import { Delete, Plus, Search } from '@element-plus/icons-vue'
 import http from '@/api/http'
+import ContentSkeleton from '@/components/ContentSkeleton.vue'
+import ErrorState from '@/components/ErrorState.vue'
 
 interface Question {
   id: number
@@ -36,6 +38,7 @@ interface RandomRule {
 }
 
 const loading = ref(false)
+const loadError = ref('')
 const saving = ref(false)
 const dialogVisible = ref(false)
 const dialogTab = ref<'manual' | 'random'>('manual')
@@ -79,12 +82,15 @@ const randomTotal = computed(() => randomForm.rules.reduce((sum, x) => sum + x.c
 
 async function load() {
   loading.value = true
+  loadError.value = ''
   try {
     const response = await http.get('/papers', {
       params: { keyword: keyword.value, page: page.value, size: 12 },
     })
     records.value = response.data.data.records
     total.value = response.data.data.total
+  } catch {
+    loadError.value = '试卷数据加载失败，请检查网络连接后重试。'
   } finally {
     loading.value = false
   }
@@ -253,53 +259,63 @@ onMounted(load)
       <div class="toolbar">
         <el-input
           v-model="keyword"
+          :prefix-icon="Search"
           clearable
           placeholder="搜索试卷名称"
           style="width: 260px"
           @keyup.enter="search"
           @clear="load"
         />
-        <el-button @click="search">查询</el-button>
+        <el-button :icon="Search" @click="search">查询</el-button>
       </div>
       <div class="table-wrap">
-        <el-table v-loading="loading" :data="records">
-          <el-table-column label="试卷" min-width="260">
-            <template #default="{ row }">
-              <div class="paper-name">
-                <strong>{{ row.name }}</strong
-                ><span>{{ row.description || '暂无描述' }}</span>
-              </div>
-            </template>
-          </el-table-column>
-          <el-table-column label="题目数" width="90">
-            <template #default="{ row }">{{ row.questions.length }}</template>
-          </el-table-column>
-          <el-table-column label="总分 / 及格" width="120">
-            <template #default="{ row }">{{ row.totalScore }} / {{ row.passScore }}</template>
-          </el-table-column>
-          <el-table-column label="时长" width="90">
-            <template #default="{ row }">{{ row.durationMinutes }} 分钟</template>
-          </el-table-column>
-          <el-table-column label="状态" width="90">
-            <template #default><span class="soft-tag">草稿</span></template>
-          </el-table-column>
-          <el-table-column label="操作" width="130" fixed="right">
-            <template #default="{ row }">
-              <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
-              <el-button link type="danger" @click="remove(row)">删除</el-button>
-            </template>
-          </el-table-column>
-          <template #empty><div class="empty-state">还没有试卷，从组卷开始吧</div></template>
-        </el-table>
-        <div class="pagination">
-          <el-pagination
-            v-model:current-page="page"
-            :total="total"
-            :page-size="12"
-            layout="total, prev, pager, next"
-            @current-change="load"
-          />
-        </div>
+        <ContentSkeleton v-if="loading && !records.length" variant="table" :columns="6" :rows="8" />
+        <ErrorState
+          v-else-if="loadError"
+          title="试卷加载失败"
+          :description="loadError"
+          @retry="load"
+        />
+        <template v-else>
+          <el-table v-loading="loading && records.length > 0" :data="records">
+            <el-table-column label="试卷" min-width="260">
+              <template #default="{ row }">
+                <div class="paper-name">
+                  <strong>{{ row.name }}</strong
+                  ><span>{{ row.description || '暂无描述' }}</span>
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column label="题目数" width="90" align="right">
+              <template #default="{ row }">{{ row.questions.length }}</template>
+            </el-table-column>
+            <el-table-column label="总分 / 及格" width="130" align="right">
+              <template #default="{ row }">{{ row.totalScore }} / {{ row.passScore }}</template>
+            </el-table-column>
+            <el-table-column label="时长" width="100" align="right">
+              <template #default="{ row }">{{ row.durationMinutes }} 分钟</template>
+            </el-table-column>
+            <el-table-column label="状态" width="90" align="center">
+              <template #default><span class="soft-tag">草稿</span></template>
+            </el-table-column>
+            <el-table-column label="操作" width="130" fixed="right" align="center">
+              <template #default="{ row }">
+                <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
+                <el-button link type="danger" @click="remove(row)">删除</el-button>
+              </template>
+            </el-table-column>
+            <template #empty><div class="empty-state">还没有试卷，从组卷开始吧</div></template>
+          </el-table>
+          <div v-if="total > 0" class="pagination">
+            <el-pagination
+              v-model:current-page="page"
+              :total="total"
+              :page-size="12"
+              layout="total, prev, pager, next"
+              @current-change="load"
+            />
+          </div>
+        </template>
       </div>
     </section>
 

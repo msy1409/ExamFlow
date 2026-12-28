@@ -1,4 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
+
+const adminPassword = process.env.EXAMFLOW_ADMIN_PASSWORD || 'Admin123!'
+const teacherPassword = process.env.EXAMFLOW_TEACHER_PASSWORD || 'Teacher123!'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -26,9 +29,14 @@ test('管理员在浏览器中查看真实统计并创建、停用、启用用�
   const suffix = Date.now().toString().slice(-8)
   const username = `browser_${suffix}`
 
-  await loginUi(page, 'admin', 'Admin123!')
+  await loginUi(page, 'admin', adminPassword)
   await expect(page.getByText('系统用户')).toBeVisible()
-  await expect(page.locator('.kpi.featured strong')).not.toHaveText('0')
+  const userTotal = page
+    .locator('.stat-card')
+    .filter({ hasText: '系统用户' })
+    .locator('.stat-value')
+  await expect(userTotal).not.toHaveText('0')
+  await expect(page.locator('.el-message')).toHaveCount(0)
   await page.screenshot({
     path: '../docs/screenshots/admin-dashboard.png',
     fullPage: true,
@@ -64,7 +72,7 @@ test('教师在浏览器中完成 Excel 导入、手动组卷、随机组卷和�
   const randomPaperName = `浏览器随机试卷 ${suffix}`
   const examTitle = `浏览器验收考试 ${suffix}`
 
-  await loginUi(page, 'teacher', 'Teacher123!')
+  await loginUi(page, 'teacher', teacherPassword)
   await page.goto('/questions')
 
   await page.getByTestId('new-question').click()
@@ -133,6 +141,7 @@ test('教师在浏览器中完成 Excel 导入、手动组卷、随机组卷和�
   await page.getByRole('button', { name: '确认发布' }).click()
   await expect(page.getByText(/考试已发布/)).toBeVisible()
   await expect(examRow.getByText('已发布')).toBeVisible()
+  await expect(page.locator('.el-message')).toHaveCount(0)
   await page.screenshot({
     path: '../docs/screenshots/teacher-exam-management.png',
     fullPage: true,

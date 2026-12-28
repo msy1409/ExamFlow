@@ -3,6 +3,8 @@ import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Search } from '@element-plus/icons-vue'
 import http from '@/api/http'
+import ContentSkeleton from '@/components/ContentSkeleton.vue'
+import ErrorState from '@/components/ErrorState.vue'
 
 interface Wrong {
   id: number
@@ -22,6 +24,7 @@ interface Wrong {
 
 const router = useRouter()
 const loading = ref(false)
+const loadError = ref('')
 const records = ref<Wrong[]>([])
 const total = ref(0)
 const filters = reactive({ type: '', examId: undefined as number | undefined, page: 1, size: 10 })
@@ -33,10 +36,13 @@ const typeLabel: Record<string, string> = {
 
 async function load() {
   loading.value = true
+  loadError.value = ''
   try {
     const response = await http.get('/wrong-questions', { params: filters })
     records.value = response.data.data.records
     total.value = response.data.data.total
+  } catch {
+    loadError.value = '错题数据加载失败，请检查网络连接后重试。'
   } finally {
     loading.value = false
   }
@@ -76,7 +82,14 @@ onMounted(load)
           >查看最近成绩</el-button
         >
       </div>
-      <div v-loading="loading" class="wrong-list">
+      <ContentSkeleton v-if="loading && !records.length" variant="cards" :rows="4" />
+      <ErrorState
+        v-else-if="loadError"
+        title="错题本加载失败"
+        :description="loadError"
+        @retry="load"
+      />
+      <div v-else v-loading="loading && records.length > 0" class="wrong-list">
         <article v-for="(item, index) in records" :key="item.id" class="wrong-card">
           <div class="wrong-head">
             <div>
@@ -122,7 +135,7 @@ onMounted(load)
         </article>
         <div v-if="!records.length && !loading" class="empty-state">没有错题，继续保持！</div>
       </div>
-      <div class="pagination table-wrap">
+      <div v-if="total > 0" class="pagination table-wrap">
         <el-pagination
           v-model:current-page="filters.page"
           :page-size="filters.size"
@@ -138,80 +151,128 @@ onMounted(load)
 <style scoped>
 .wrong-list {
   display: grid;
-  gap: 13px;
+  gap: 16px;
   min-height: 160px;
-  padding: 0 18px 18px;
+  padding: 6px 18px 18px;
 }
 .wrong-card {
-  padding: 22px;
+  padding: 24px;
   border: 1px solid var(--line);
-  border-left: 4px solid #d56a55;
-  border-radius: 14px;
-  background: #fff;
+  border-left: 3px solid #df6e79;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: var(--shadow-xs);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.wrong-card:hover {
+  border-color: #cdd9e5;
+  border-left-color: #df6e79;
+  box-shadow: var(--shadow-sm);
 }
 .wrong-head,
 .wrong-head > div {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
 }
 .wrong-head {
   justify-content: space-between;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 10px;
 }
 .number {
-  font-weight: 800;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--ink-strong);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 750;
 }
 .wrong-card h3 {
-  margin: 15px 0;
-  font-family: Georgia, 'Songti SC', serif;
+  margin: 18px 0;
+  color: var(--ink-strong);
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1.55;
 }
 .option-list {
   display: grid;
-  gap: 7px;
+  gap: 8px;
 }
 .option-list > div {
   display: grid;
-  grid-template-columns: 24px 1fr auto auto;
-  gap: 8px;
-  padding: 9px 11px;
-  border: 1px solid #e3ebe9;
-  border-radius: 9px;
+  grid-template-columns: 28px 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 11px;
+  background: var(--paper-soft);
   font-size: 12px;
 }
+.option-list strong {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 7px;
+  background: #e9eef4;
+  color: var(--ink-soft);
+}
 .option-list > div.correct {
-  border-color: #92c9b2;
-  background: #eef8f3;
+  border-color: #b6ddcf;
+  background: var(--success-soft);
+}
+.option-list > div.correct strong {
+  background: var(--success);
+  color: #fff;
 }
 .option-list > div.chosen:not(.correct) {
-  border-color: #e5a698;
-  background: #fff2ef;
+  border-color: #efc1c7;
+  background: var(--danger-soft);
+}
+.option-list > div.chosen:not(.correct) strong {
+  background: var(--danger);
+  color: #fff;
 }
 .option-list small {
-  color: #39765f;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--success);
   font-size: 9px;
+  font-weight: 650;
 }
 .wrong-foot {
   display: flex;
   flex-wrap: wrap;
   gap: 18px;
-  margin-top: 14px;
+  margin-top: 16px;
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: #fafbfd;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 10px;
 }
 .wrong-foot strong {
-  color: var(--ink);
+  color: var(--ink-soft);
 }
 .analysis {
   margin-top: 13px;
-  padding: 12px;
-  border-radius: 9px;
-  background: #f7f9f8;
-  color: #586d6f;
-  font-size: 12px;
-  line-height: 1.6;
+  padding: 13px 14px;
+  border: 1px solid #f0e2bd;
+  border-radius: 11px;
+  background: var(--amber-soft);
+  color: #6d5a31;
+  font-size: 11px;
+  line-height: 1.7;
 }
 .analysis p {
   display: inline;

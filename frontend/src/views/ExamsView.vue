@@ -2,8 +2,10 @@
 import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
-import { Plus, Search } from '@element-plus/icons-vue'
+import { ArrowDown, Plus, Search } from '@element-plus/icons-vue'
 import http from '@/api/http'
+import ContentSkeleton from '@/components/ContentSkeleton.vue'
+import ErrorState from '@/components/ErrorState.vue'
 
 interface Paper {
   id: number
@@ -41,6 +43,7 @@ interface Exam {
 
 const router = useRouter()
 const loading = ref(false)
+const loadError = ref('')
 const saving = ref(false)
 const dialogVisible = ref(false)
 const editingId = ref<number>()
@@ -84,10 +87,13 @@ function formatTime(value: string) {
 
 async function load() {
   loading.value = true
+  loadError.value = ''
   try {
     const response = await http.get('/exams', { params: filters })
     records.value = response.data.data.records
     total.value = response.data.data.total
+  } catch {
+    loadError.value = '考试数据加载失败，请检查网络连接后重试。'
   } finally {
     loading.value = false
   }
@@ -195,6 +201,11 @@ async function remove(row: Exam) {
   await load()
 }
 
+function handleRowCommand(row: Exam, command: string) {
+  if (command === 'cancel') void cancel(row)
+  if (command === 'remove') void remove(row)
+}
+
 onMounted(load)
 </script>
 
@@ -230,78 +241,99 @@ onMounted(load)
           <el-option label="草稿" value="DRAFT" /><el-option label="已发布" value="PUBLISHED" />
           <el-option label="已取消" value="CANCELLED" /><el-option label="已关闭" value="CLOSED" />
         </el-select>
-        <el-button @click="search">查询</el-button>
+        <el-button :icon="Search" @click="search">查询</el-button>
       </div>
       <div class="table-wrap">
-        <el-table v-loading="loading" :data="records">
-          <el-table-column label="考试" min-width="230">
-            <template #default="{ row }">
-              <div class="exam-title">
-                <strong>{{ row.title }}</strong>
-                <span>{{ formatTime(row.startTime) }} 至 {{ formatTime(row.endTime) }}</span>
-              </div>
-            </template>
-          </el-table-column>
-          <el-table-column label="状态" width="92">
-            <template #default="{ row }">
-              <el-tag :type="statusType[row.status]" effect="plain">{{
-                statusLabel[row.status]
-              }}</el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column label="参与情况" width="145">
-            <template #default="{ row }">
-              <div class="stat-cell">
-                <strong>{{ row.stats.submittedCount }} / {{ row.stats.assignedCount }}</strong>
-                <span>已交卷 / 已指定</span>
-              </div>
-            </template>
-          </el-table-column>
-          <el-table-column label="平均分" width="85">
-            <template #default="{ row }">{{ row.stats.averageScore }}</template>
-          </el-table-column>
-          <el-table-column label="及格率" width="85">
-            <template #default="{ row }">{{ row.stats.passRate }}%</template>
-          </el-table-column>
-          <el-table-column label="操作" min-width="245" fixed="right">
-            <template #default="{ row }">
-              <el-button v-if="row.status === 'DRAFT'" link type="primary" @click="openEdit(row)"
-                >编辑</el-button
-              >
-              <el-button v-if="row.status === 'DRAFT'" link type="success" @click="publish(row)"
-                >发布</el-button
-              >
-              <el-button
-                v-if="['DRAFT', 'PUBLISHED'].includes(row.status)"
-                link
-                type="warning"
-                @click="cancel(row)"
-              >
-                取消
-              </el-button>
-              <el-button v-if="row.status === 'DRAFT'" link type="danger" @click="remove(row)"
-                >删除</el-button
-              >
-              <el-button
-                v-if="['PUBLISHED', 'CLOSED', 'CANCELLED'].includes(row.status)"
-                link
-                @click="router.push({ path: '/exam-results', query: { examId: row.id } })"
-              >
-                成绩
-              </el-button>
-            </template>
-          </el-table-column>
-          <template #empty><div class="empty-state">暂无考试</div></template>
-        </el-table>
-        <div class="pagination">
-          <el-pagination
-            v-model:current-page="filters.page"
-            :total="total"
-            :page-size="filters.size"
-            layout="total, prev, pager, next"
-            @current-change="load"
-          />
-        </div>
+        <ContentSkeleton v-if="loading && !records.length" variant="table" :columns="6" :rows="8" />
+        <ErrorState
+          v-else-if="loadError"
+          title="考试加载失败"
+          :description="loadError"
+          @retry="load"
+        />
+        <template v-else>
+          <el-table v-loading="loading && records.length > 0" :data="records">
+            <el-table-column label="考试" min-width="230">
+              <template #default="{ row }">
+                <div class="exam-title">
+                  <strong>{{ row.title }}</strong>
+                  <span>{{ formatTime(row.startTime) }} 至 {{ formatTime(row.endTime) }}</span>
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column label="状态" width="92" align="center">
+              <template #default="{ row }">
+                <el-tag :type="statusType[row.status]" effect="plain">{{
+                  statusLabel[row.status]
+                }}</el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="参与情况" width="145" align="right">
+              <template #default="{ row }">
+                <div class="stat-cell">
+                  <strong>{{ row.stats.submittedCount }} / {{ row.stats.assignedCount }}</strong>
+                  <span>已交卷 / 已指定</span>
+                </div>
+              </template>
+            </el-table-column>
+            <el-table-column label="平均分" width="90" align="right">
+              <template #default="{ row }">{{ row.stats.averageScore }}</template>
+            </el-table-column>
+            <el-table-column label="及格率" width="90" align="right">
+              <template #default="{ row }">{{ row.stats.passRate }}%</template>
+            </el-table-column>
+            <el-table-column label="操作" min-width="245" fixed="right" align="center">
+              <template #default="{ row }">
+                <el-button v-if="row.status === 'DRAFT'" link type="primary" @click="openEdit(row)"
+                  >编辑</el-button
+                >
+                <el-button v-if="row.status === 'DRAFT'" link type="success" @click="publish(row)"
+                  >发布</el-button
+                >
+                <el-dropdown
+                  v-if="row.status === 'DRAFT'"
+                  trigger="click"
+                  @command="handleRowCommand(row, $event)"
+                >
+                  <el-button link class="more-actions">
+                    更多<el-icon><ArrowDown /></el-icon>
+                  </el-button>
+                  <template #dropdown>
+                    <el-dropdown-menu>
+                      <el-dropdown-item command="cancel">取消考试</el-dropdown-item>
+                      <el-dropdown-item command="remove" divided>删除草稿</el-dropdown-item>
+                    </el-dropdown-menu>
+                  </template>
+                </el-dropdown>
+                <el-button
+                  v-if="row.status === 'PUBLISHED'"
+                  link
+                  type="warning"
+                  @click="cancel(row)"
+                >
+                  取消
+                </el-button>
+                <el-button
+                  v-if="['PUBLISHED', 'CLOSED', 'CANCELLED'].includes(row.status)"
+                  link
+                  @click="router.push({ path: '/exam-results', query: { examId: row.id } })"
+                >
+                  成绩
+                </el-button>
+              </template>
+            </el-table-column>
+            <template #empty><div class="empty-state">暂无考试</div></template>
+          </el-table>
+          <div v-if="total > 0" class="pagination">
+            <el-pagination
+              v-model:current-page="filters.page"
+              :total="total"
+              :page-size="filters.size"
+              layout="total, prev, pager, next"
+              @current-change="load"
+            />
+          </div>
+        </template>
       </div>
     </section>
 
@@ -404,8 +436,13 @@ onMounted(load)
   font-size: 11px;
 }
 .stat-cell strong {
-  font-family: Georgia, serif;
+  font-family: var(--font-display);
   font-size: 17px;
+  font-weight: 720;
+}
+.more-actions .el-icon {
+  margin-left: 3px;
+  font-size: 12px;
 }
 .form-grid {
   display: grid;
